@@ -80,6 +80,9 @@
     attribution trailers, including `Assisted-By` for Antigravity and
     Hermes Agent and an exception for Aider's automatic attribution.
 * Changed:
+  * Use shared SELinux labels (`z`) for the bind mounts in
+    `docker-compose.yml` and start the `agents` service in
+    `/workspaces/agent-containers`.
   * Require coding agents to review intended changes, update relevant
     documentation and the existing changelog before every commit, and
     keep unrelated changes out of the commit.  Document this workflow
