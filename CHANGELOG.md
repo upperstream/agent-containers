@@ -2,6 +2,9 @@
 
 ## [Unreleased][]
 
+* Changed:
+  * Shorten the root, agent, and Dev Container READMEs following a Gemma
+    review, preserving commands, version pins, and safety guidance.
 * Fixed:
   * Correct the `CLINE_HOME` fallback described in `AGENTS.md`: it is
     `$HOME/.cline`, not `$HOME/.claude`.  Note the `GROK_HOME` and

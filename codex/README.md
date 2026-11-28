@@ -56,10 +56,9 @@ docker run --rm -it \
   codex codex
 ```
 
-Authenticate with `OPENAI_API_KEY` or the CLI’s login flow.  The final
-image adds the container user’s `~/.local/bin` directory to `PATH`, so
-`codex` can be invoked directly.  Config and session data often live
-under `~/.codex`.
+Authenticate via `OPENAI_API_KEY` or the CLI login flow.  The container
+user’s `~/.local/bin` is on `PATH`, so `codex` runs directly.  Config
+and session data often live under `~/.codex`.
 
 ---
 
@@ -73,11 +72,10 @@ under `~/.codex`.
 
 ### Persistence
 
-The Codex installation and its user data, including configuration and
-session information, live in `/home/user/.codex` inside the container.
-Before mounting that path, copy its initial contents out of the image.
-An empty bind mount would hide the installed files and leave the Codex
-symlink unusable.
+The Codex installation is in `/home/user/.codex` in the container,
+which often also holds configuration and session data.  Copy its
+initial contents out of the image before mounting; an empty bind mount
+hides installed files and breaks the Codex symlink.
 
 ```bash
 docker create --name codex-extract codex
@@ -96,11 +94,10 @@ docker run --rm -it \
   codex codex
 ```
 
-The host-side `.codex` directory then retains the data when the
-container is removed and makes it available to later containers started
-with the same mount.  Add `.codex/` to the project's `.gitignore`; it
-can contain credentials and private session data and should not be
-committed.
+The host-side `.codex` directory retains data after container removal
+for later containers using the same mount.  Add `.codex/` to the
+project's `.gitignore`; it can contain credentials and private session
+data and must not be committed.
 
 If the image was built with a different `CONTAINER_USER`, replace `user`
 in `/home/user/.codex` with that user's name.  Mount additional paths if

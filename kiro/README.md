@@ -1,11 +1,11 @@
 # Kiro CLI container
 
 Debian-based image with [Kiro CLI](https://cli.kiro.dev/) (`kiro-cli`)
-preinstalled, plus common editor and search tools (`git`, `ripgrep`,
+and common editor and search tools (`git`, `ripgrep`,
 `fd`, `vim`, `nano`, etc.).
 
-The default container user is `user` (override at build time with
-`CONTAINER_USER`).  Working directory is `/workspaces`.
+Default user: `user` (set `CONTAINER_USER` at build time).  Working
+directory: `/workspaces`.
 
 ---
 
@@ -68,14 +68,12 @@ Authenticate according to Kiro CLI documentation for your environment.
 
 ### Persistence
 
-Mount home-directory config or credential paths `kiro-cli` creates if
-you need them across container runs.  Prefer the locations documented
-for your Kiro release.
+Mount home-directory `kiro-cli` config or credential paths for
+persistence.  Use the paths documented for your Kiro release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Kiro via multi-stage
-targets.  This directory is a **standalone** build so you can image Kiro
-without the multi-agent graph.
+The root `Dockerfile` includes Kiro via multi-stage targets.  This
+directory provides a standalone build without the multi-agent graph.

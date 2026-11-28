@@ -35,9 +35,8 @@ docker build -t openwiki -f openwiki-agent/Dockerfile openwiki-agent
 | `NPM_VERSION`              | (unset)      | npm version to upgrade/downgrade to                      |
 | `OPENWIKI_VERSION`         | `0.6.1`      | npm version tag or version number                        |
 
-Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
-downgraded to the specified version.  Otherwise the npm bundled with
-Node.js is kept.
+If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
+version bundled with Node.js is kept.
 
 Examples:
 
@@ -76,14 +75,12 @@ Configure OpenWiki according to its documentation for your version.
 
 ### Persistence
 
-Mount home-directory or project data paths OpenWiki uses if you need
-generated content or config across container runs.  Prefer the locations
-documented for your OpenWiki release.
+Mount home-directory or project data paths to persist generated content
+and config.  Use the paths documented for your OpenWiki release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include OpenWiki via multi-stage
-targets.  This directory is a **standalone** build so you can image
-OpenWiki without the multi-agent graph.
+The root `Dockerfile` includes OpenWiki via multi-stage targets.  This
+directory provides a standalone build without the multi-agent graph.

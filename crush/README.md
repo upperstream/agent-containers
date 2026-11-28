@@ -40,9 +40,9 @@ docker build -t crush:v0.89.0 --build-arg CRUSH_VERSION=v0.89.0 .
 docker build -t crush:nightly --build-arg CRUSH_VERSION=nightly .
 ```
 
-The builder stage uses `debian:trixie-slim` and downloads the prebuilt
-release tarball (`crush_<version>_Linux_<arch>.tar.gz`) for the current
-architecture (`amd64`/`arm64`); for `nightly` it resolves the file name
+The builder uses `debian:trixie-slim` and downloads the prebuilt release
+tarball (`crush_<version>_Linux_<arch>.tar.gz`) for the current
+architecture (`amd64`/`arm64`).  For `nightly`, it resolves the filename
 from the nightly `checksums.txt`.
 
 See the root [README](../README.md#development-image-privileges) for
@@ -78,17 +78,16 @@ your version.
 
 ### Persistence
 
-Mount config and data directories Crush creates under the container
-user's home if you need state across runs.  Prefer the paths documented
-by Crush for your release.
+For persistence, mount config and data directories Crush creates in the
+container user's home.  Use the paths documented for your Crush release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Crush via multi-stage
-targets.  This directory is a standalone build so you can image Crush
-without the multi-agent graph.
+The root `Dockerfile` can include Crush via multi-stage targets.  This
+directory provides a standalone Crush build without the multi-agent
+graph.
 
 [Crush]: https://github.com/charmbracelet/crush
   "charmbracelet/crush: Glamourous agentic coding for all 💘"

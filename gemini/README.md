@@ -35,9 +35,8 @@ docker build -t gemini -f gemini/Dockerfile gemini
 | `NODE_VERSION`             | `v26.13.1`   | Node.js version to install                                    |
 | `NPM_VERSION`              | (unset)      | npm version to upgrade/downgrade to                           |
 
-Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
-downgraded to the specified version.  Otherwise the npm bundled with
-Node.js is kept.
+If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
+version bundled with Node.js is kept.
 
 Examples:
 
@@ -53,15 +52,14 @@ development-image privilege setup.
 
 ## Run
 
-To retain Gemini user data and session information after the container
-is removed, create an empty state directory on the host:
+To persist Gemini user data and sessions, create an empty state
+directory on the host:
 
 ```bash
 mkdir -p .gemini
 ```
 
-Mount it at the default container user's Gemini data path when running
-the image:
+Mount it at the default container user's Gemini data path:
 
 ```bash
 docker run --rm -it \
@@ -91,16 +89,14 @@ session data to the mounted `.gemini` directory.  Adjust
 
 ### Persistence
 
-Prepare and mount a `.gemini` directory on the host as shown in the
-preceding run instruction to persist configuration, credentials, and
-session history across container runs.
+Prepare and mount a host `.gemini` directory as shown above to persist
+configuration, credentials, and session history across runs.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Gemini via multi-stage
-targets.  This directory is a standalone build so you can image Gemini
-without the multi-agent graph.  Unlike the incomplete root `gemini`
-intermediate stage alone, this image copies both Node and the `@google`
-modules so the CLI is self-contained.
+The root `Dockerfile` includes Gemini via multi-stage targets.  This
+standalone build avoids the multi-agent graph.  Unlike the incomplete
+root `gemini` intermediate stage alone, it copies both Node and the
+`@google` modules for a self-contained CLI.

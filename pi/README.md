@@ -35,9 +35,8 @@ docker build -t pi -f pi/Dockerfile pi
 | `NPM_VERSION`              | (unset)      | npm version to upgrade/downgrade to                      |
 | `PI_VERSION`               | `1.0.0`      | npm version of `@earendil-works/pi-coding-agent`         |
 
-Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
-downgraded to the specified version.  Otherwise the npm bundled with
-Node.js is kept.
+If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
+version bundled with Node.js is kept.
 
 Examples:
 
@@ -82,14 +81,12 @@ to the shared editor toolkit.
 
 ### Persistence
 
-Mount home-directory config or credential paths Pi creates if you need
-them across container runs.  Prefer the locations documented for your Pi
-release.
+Mount home-directory config or credential paths for persistence.  Use
+the paths documented for your Pi release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Pi via multi-stage
-targets (`PROVIDER=pi` or `all`).  This directory is a **standalone**
-build so you can image Pi without the multi-agent graph.
+The root `Dockerfile` includes Pi via multi-stage targets (`PROVIDER=pi`
+or `all`).  This standalone build avoids the multi-agent graph.

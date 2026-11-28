@@ -60,7 +60,7 @@ docker run --rm -it \
   aider aider
 ```
 
-Pass the API keys your model provider requires.  See [Aider
+Pass your model provider's required API keys.  See [Aider
 docs](https://aider.chat/docs/) for model selection and auth options.
 
 ---
@@ -79,8 +79,8 @@ into the runtime image.
 
 ### Persistence
 
-Ephemeral containers lose home-directory state.  Mount host paths if you
-want history, config, or caches to survive:
+Ephemeral containers lose home-directory state.  Mount host paths to
+persist history, config, or caches:
 
 ```bash
 docker run --rm -it \
@@ -91,16 +91,15 @@ docker run --rm -it \
   aider aider
 ```
 
-Exact config locations depend on your Aider version; prefer mounting the
-paths Aider documents for your release.
+Config paths vary by Aider version; mount those documented for your
+release.
 
 ---
 
 ### Files to extract outside the container
 
-If you are not bind-mounting Aider's state, copy these paths out of the
-container before it is removed.  Replace `/home/user` with your chosen
-`CONTAINER_USER`.
+If not bind-mounting state, copy these paths from the container
+before removal.  Replace `/home/user` with your `CONTAINER_USER`.
 
 | Path                               | Purpose                                                                                          | Needed for                |
 |------------------------------------|--------------------------------------------------------------------------------------------------|---------------------------|

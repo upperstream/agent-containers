@@ -1,9 +1,9 @@
 # Grok Build container
 
 Debian-based image with [Grok Build](https://x.ai/) (xAI’s terminal
-coding agent) preinstalled under `/home/user/.local/share/grok`, plus
-common editor and search tools (`git`, `ripgrep`, `fd`, `vim`, `nano`,
-etc.).  User state lives in `/home/user/.grok`.
+coding agent) at `/home/user/.local/share/grok`, plus editor and search
+tools (`git`, `ripgrep`, `fd`, `vim`, `nano`, etc.).  User state lives
+in `/home/user/.grok`.
 
 The default container user is `user` (override at build time with
 `CONTAINER_USER`).  Working directory is `/workspaces`.
@@ -73,9 +73,8 @@ docker run --rm -it \
   grok grok -p "Summarize this repository"
 ```
 
-Authenticate with an xAI API key (`XAI_API_KEY`) or complete
-browser/device login so credentials land in `~/.grok/auth.json` (see
-persistence below).
+Authenticate with `XAI_API_KEY` or browser/device login to save
+credentials in `~/.grok/auth.json` (see persistence below).
 
 ---
 
@@ -113,9 +112,9 @@ Override the home directory with `GROK_HOME` if needed.
 
 ## Persistence beyond the container
 
-Bind-mount a host directory onto `/home/user/.grok`.  Prepare that
-directory with the same four symlinks; they are dangling on the host
-and resolve inside the container.
+Bind-mount a host directory to `/home/user/.grok`.  Prepare it with the
+same four symlinks, which dangle on the host but resolve in the
+container.
 
 ```bash
 mkdir -p "$HOME/grok_home"
@@ -136,18 +135,18 @@ docker run --rm -it \
   grok grok
 ```
 
-Substitute `user` if you set `CONTAINER_USER`.  Grok then creates
-`config.toml`, `auth.json`, `sessions/`, and the rest on the volume.
-`/settings` can save, because `config.toml` is a real file in the
-mounted directory.
+Substitute `user` if you set `CONTAINER_USER`.  Grok creates
+`config.toml`, `auth.json`, `sessions/`, and other state on the volume.
+The `/settings` command can save because `config.toml` is a real file
+in the mount.
 
 Do not mount an empty host directory.  Without those four symlinks,
 `~/.grok/bin` and `docs/` do not resolve.
 
-Online updates (`grok update` and the auto-updater) write into the
-install bundle in the container.  Those writes are discarded when the
-container exits.  Ship a new version by rebuilding the image with
-`GROK_VERSION`; sessions and settings on the host volume survive.
+Online updates (`grok update` and the auto-updater) write to the
+container's install bundle and are discarded on exit.  Update by
+rebuilding with `GROK_VERSION`; host-volume sessions and settings
+survive.
 
 To disable the auto-updater, write `$GROK_HOME/config.toml` (default
 `~/.grok/config.toml`, the bind-mounted host directory) with:

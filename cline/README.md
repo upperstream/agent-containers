@@ -34,9 +34,8 @@ docker build -t cline -f cline/Dockerfile cline
 | `NODE_VERSION`             | `v26.13.1`   | Node.js version to install                               |
 | `NPM_VERSION`              | (unset)      | npm version to upgrade/downgrade to                      |
 
-Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
-downgraded to the specified version.  Otherwise the npm bundled with
-Node.js is kept.
+If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
+version bundled with Node.js is kept.
 
 Examples:
 
@@ -76,14 +75,12 @@ login as required).
 
 ### Persistence
 
-Mount home-directory config or credential paths Cline creates if you
-need them across runs.  Prefer the locations documented for your Cline
-release.
+Mount home-directory config or credential paths for persistence.  Use
+the paths documented for your Cline release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Cline via multi-stage
-targets.  This directory is a standalone build so you can image Cline
-without the multi-agent graph.
+The root `Dockerfile` includes Cline via multi-stage targets.  This
+directory provides a standalone build without the multi-agent graph.

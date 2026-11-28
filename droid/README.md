@@ -34,9 +34,8 @@ docker build -t droid -f droid/Dockerfile droid
 | `NODE_VERSION`             | `v26.13.1`   | Node.js version to install                               |
 | `NPM_VERSION`              | (unset)      | npm version to upgrade/downgrade to                      |
 
-Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
-downgraded to the specified version.  Otherwise the npm bundled with
-Node.js is kept.
+If `NPM_VERSION` is set, npm is upgraded or downgraded to that version.
+Otherwise, the npm bundled with Node.js is kept.
 
 Examples:
 
@@ -78,14 +77,13 @@ environment.
 
 ### Persistence
 
-Mount home-directory config or credential paths Droid creates if you
-need them across container runs.  Prefer the locations documented for
-your Droid release.
+To persist Droid's home-directory config or credentials across runs,
+mount the paths documented for your Droid release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Droid via multi-stage
-targets (`PROVIDER=droid` or `PROVIDER=all`).  This directory is a
-standalone build so you can image Droid without the multi-agent graph.
+The root `Dockerfile` can include Droid via multi-stage targets
+(`PROVIDER=droid` or `PROVIDER=all`).  This directory provides
+standalone Droid builds without the multi-agent graph.

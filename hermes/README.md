@@ -45,10 +45,9 @@ docker build -t hermes:dev --build-arg ENVIRONMENT=development .
 docker build -t hermes:custom --build-arg CONTAINER_USER=developer .
 ```
 
-The Dockerfile downloads the official Hermes installer and runs it with
-`--skip-setup --skip-browser --non-interactive`.  Provider configuration
-and authentication are therefore completed when the container is run,
-rather than during the image build.
+The Dockerfile runs the official installer with
+`--skip-setup --skip-browser --non-interactive`.  Configure providers
+and authenticate when running the container, not during the build.
 
 See the root [README](../README.md#development-image-privileges) for
 development-image privilege setup.
@@ -113,9 +112,8 @@ home instead of assuming the default path.
 
 ## Persistence beyond the container
 
-Containers are ephemeral.  Without a volume, Hermes configuration,
-credentials, sessions, memory, and user-installed skills disappear when
-the container exits.
+Without a volume, Hermes configuration, credentials, sessions, memory,
+and user-installed skills are lost on container exit.
 
 ### Recommended: extract and mount the Hermes home
 
@@ -130,8 +128,7 @@ docker cp "$container_id:/home/user/.hermes/." "$HOME/.hermes-docker/"
 docker rm "$container_id"
 ```
 
-After extracting it once, mount that directory on every run to preserve
-Hermes state beyond the container lifecycle:
+After extraction, mount this directory on every run to preserve state:
 
 ```bash
 docker run --rm -it \
@@ -157,15 +154,13 @@ docker run --rm -it \
   hermes hermes
 ```
 
-The named volume is initialised automatically on first use.  It persists
-Hermes state across containers, but rebuilding the image does not update
-the system-installed Hermes code until the image is rebuilt and the
-container is recreated.
+The named volume is initialised on first use and persists state across
+containers.  Updating system-installed Hermes code requires rebuilding
+the image and recreating the container.
 
 ### Alternative: mount selected state paths
 
-Leave the image-owned installation in place and persist only selected
-files or directories:
+Keep the image-owned installation and persist selected state paths:
 
 ```bash
 mkdir -p "$HOME/.hermes-docker"/{profiles,sessions,skills,logs}
@@ -189,10 +184,10 @@ preserves newly added Hermes state directories.
 
 ### Notice: secrets and profiles
 
-Keep API keys and OAuth credentials in `.env` or `auth.json` as
-appropriate; keep non-secret settings in `config.yaml`.  Do not commit
-the mounted Hermes home to a repository.  For named profiles, mount the
-parent home so `profiles/<name>/` remains available.
+Store API keys and OAuth credentials in `.env` or `auth.json` as
+appropriate, and non-secret settings in `config.yaml`.  Do not commit
+the mounted home.  For named profiles, mount the parent home to retain
+`profiles/<name>/`.
 
 ### Notice: session keys use the container working directory
 

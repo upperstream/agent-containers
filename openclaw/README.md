@@ -2,7 +2,7 @@
 
 Debian-based image with
 [OpenClaw](https://www.npmjs.com/package/openclaw) preinstalled on a
-bundled Node.js runtime, plus common editor and search tools (`git`,
+bundled Node.js runtime and editor/search tools (`git`,
 `ripgrep`, `fd`, `vim`, `nano`, etc.).
 
 The default container user is `user` (override at build time with
@@ -35,9 +35,8 @@ docker build -t openclaw -f openclaw/Dockerfile openclaw
 | `NPM_VERSION`              | (unset)      | npm version to upgrade/downgrade to                      |
 | `OPENCLAW_VERSION`         | `2026.7.35`  | npm version tag, e.g. `latest` or `2026.7.35`            |
 
-Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
-downgraded to the specified version.  Otherwise the npm bundled with
-Node.js is kept.
+If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
+version bundled with Node.js is kept.
 
 Examples:
 
@@ -78,15 +77,13 @@ your version.
 
 ### Persistence
 
-Mount home-directory config or credential paths OpenClaw creates if you
-need them across container runs.  Prefer the locations documented for
-your release.
+Mount home-directory config or credential paths for persistence.  Use
+the paths documented for your OpenClaw release.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include OpenClaw via multi-stage
-targets.  This directory is a **standalone** build (Node + package +
-symlink, no duplicate `useradd`) so you can image OpenClaw without the
-multi-agent graph.
+The root `Dockerfile` supports OpenClaw via multi-stage targets.  This
+standalone build includes Node, the package, and its symlink without
+duplicate `useradd` or the multi-agent graph.

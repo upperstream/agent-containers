@@ -4,8 +4,8 @@ Debian-based image with [Kilo](https://kilo.ai/) CLI preinstalled under
 `/home/user/.kilo`, plus common editor and search tools (`git`,
 `ripgrep`, `fd`, `vim`, `nano`, etc.).
 
-The default container user is `user` (override at build time with
-`CONTAINER_USER`).  Working directory is `/workspaces`.
+Default user: `user` (set `CONTAINER_USER` at build time).  Working
+directory: `/workspaces`.
 
 ---
 
@@ -76,9 +76,8 @@ mutable XDG directories to `/mnt/kilo`:
 | `~/.local/state/kilo`                | `state/kilo`                |
 | `~/.local/state/kilo-sandbox-policy` | `state/kilo-sandbox-policy` |
 
-To retain Kilo user data, sessions, and sandbox-policy state after the
-container is removed, create this layout on the host and bind-mount its
-parent directory at `/mnt/kilo`:
+To persist user data, sessions, and sandbox-policy state, create this
+host layout and bind-mount its parent directory at `/mnt/kilo`:
 
 ```bash
 mkdir -p "$HOME/kilo/share/kilo" \
@@ -99,6 +98,5 @@ the Kilo installation bundled in the image.
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Kilo via multi-stage
-targets.  This directory is a standalone build so you can image Kilo
-without the multi-agent graph.
+The root `Dockerfile` includes Kilo via multi-stage targets.  This
+directory provides a standalone build without the multi-agent graph.

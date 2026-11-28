@@ -4,8 +4,8 @@ Debian-based image with [OpenCode](https://opencode.ai/) CLI
 preinstalled, plus common editor and search tools (`git`, `ripgrep`,
 `fd`, `vim`, `nano`, etc.).
 
-The default container user is `user` (override at build time with
-`CONTAINER_USER`).  Working directory is `/workspaces`.
+Default user: `user` (set `CONTAINER_USER` at build time).  Working
+directory: `/workspaces`.
 
 ---
 
@@ -39,10 +39,9 @@ docker build -t opencode:dev --build-arg ENVIRONMENT=development .
 docker build -t opencode:1.18.34 --build-arg OPENCODE_VERSION=1.18.34 .
 ```
 
-The installer is invoked with `--no-modify-path`; the binary is copied
-to `/usr/local/bin/opencode`.  The builder does not strip the
-executable, so the Bun-compiled payload at the tail of the binary is
-preserved.
+The installer uses `--no-modify-path`; the binary is copied to
+`/usr/local/bin/opencode`.  The builder does not strip it, preserving
+the Bun-compiled payload at the binary's tail.
 
 See the root [README](../README.md#development-image-privileges) for
 development-image privilege setup.
@@ -71,9 +70,9 @@ Authenticate according to OpenCode’s documentation for your environment.
 
 ### Persistence
 
-The image only copies the binary into `/usr/local/bin`.  Retain the
-OpenCode share and state directories, plus its configuration directory,
-if you need them beyond the container lifespan.  The provided Docker
+The image only copies the binary to `/usr/local/bin`.  Persist the
+OpenCode share, state, and configuration directories to retain data
+beyond the container lifespan.  The provided Docker
 Compose configuration expects `$HOME/opencode_home` to contain
 `share/opencode` and `state/opencode`, and retains configuration in
 `$HOME/.config/opencode`:
@@ -88,10 +87,9 @@ docker run --rm -it \
   opencode opencode
 ```
 
-Notice: If you mount a host directory that is meant to hold a full
-OpenCode install tree over a path that also contains install assets in
-some setups, ensure the host tree is complete--or keep the image binary
-in `/usr/local/bin` and only mount mutable config/session data.
+Notice: When mounting a host directory over install assets, ensure the
+host tree is complete.  Otherwise, keep the image binary in
+`/usr/local/bin` and mount only mutable config/session data.
 
 ---
 

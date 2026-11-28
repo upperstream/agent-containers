@@ -3,8 +3,8 @@
 Debian Trixie Slim image with [GitHub Copilot CLI][] and common editor,
 search, and development tools preinstalled.
 
-The default container user is `user`.  Override it at build time with
-`CONTAINER_USER`.  The working directory is `/workspaces`.
+Default container user: `user` (override at build time with
+`CONTAINER_USER`).  Working directory: `/workspaces`.
 
 [GitHub Copilot CLI]:
 https://docs.github.com/en/copilot/how-tos/use-copilot-extensions/use-copilot-cli
@@ -51,15 +51,14 @@ development-image privilege setup.
 
 ## Run
 
-To retain Copilot user data and session information after the container
-is removed, create an empty state directory on the host:
+To persist Copilot user data and session information after container
+removal, create an empty state directory on the host:
 
 ```bash
 mkdir -p .copilot
 ```
 
-Mount it at the default container user's Copilot data path when running
-the image:
+Mount it at the default container user's Copilot data path:
 
 ```bash
 docker run --rm -it \
@@ -69,10 +68,10 @@ docker run --rm -it \
   copilot copilot
 ```
 
-Authenticate with GitHub, using device flow or a token, as required by
-the Copilot CLI.  Copilot writes its authentication and session data to
-the mounted `.copilot` directory.  Adjust `/home/user` if you build the
-image with a different `CONTAINER_USER`.
+Authenticate via GitHub device flow or a token, as required by the
+Copilot CLI.  Copilot writes authentication and session data to the
+mounted `.copilot` directory.  Adjust `/home/user` if you build with a
+different `CONTAINER_USER`.
 
 ---
 

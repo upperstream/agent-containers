@@ -4,8 +4,8 @@ Debian-based image with Google’s [Antigravity
 CLI](https://antigravity.google/) (`agy`) preinstalled, plus common
 editor and search tools (`git`, `ripgrep`, `fd`, `vim`, `nano`, etc.).
 
-The default container user is `user` (override at build time with
-`CONTAINER_USER`).  Working directory is `/workspaces`.
+Default user: `user` (override at build time via `CONTAINER_USER`).
+Working directory: `/workspaces`.
 
 ---
 
@@ -65,15 +65,15 @@ environment.
 
 ### Persistence
 
-Mount any home-directory config or credential paths the CLI creates if
-you need them across container runs (for example under
-`/home/user/.config` or a tool-specific directory).  Prefer the
-locations documented by the Antigravity installer for your version.
+Mount home-directory config or credential paths the CLI creates (e.g.
+under `/home/user/.config` or a tool-specific directory) for persistence
+across runs.  Follow the Antigravity installer documentation for
+version-specific paths.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Antigravity via
-multi-stage targets.  This directory is a standalone build so you can
-image `agy` without the multi-agent graph.
+The root `Dockerfile` can include Antigravity via multi-stage targets.
+This directory provides a standalone build for `agy` without the
+multi-agent graph.

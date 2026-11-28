@@ -4,14 +4,14 @@ Debian-based image with [Claude Code](https://claude.ai/) CLI
 preinstalled, plus common editor and search tools (`git`, `ripgrep`,
 `fd`, `vim`, `nano`, etc.).
 
-Claude Code is installed with the official one-liner install script
+Claude Code uses the official installer
 (`curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_VERSION}"`).
 Default `CLAUDE_VERSION` is `2.1.283`; override at build time to pin a
 different version, or set it to `latest` or `stable` to track a release
 channel instead.
 
-The default container user is `user` (override at build time with
-`CONTAINER_USER`).  Working directory is `/workspaces`.
+Default user: `user` (set `CONTAINER_USER` at build time).  Working
+directory: `/workspaces`.
 
 ---
 
@@ -60,9 +60,8 @@ docker run --rm -it \
   claude claude
 ```
 
-Authenticate with `ANTHROPIC_API_KEY` or the CLI’s login flow.
-Credentials and settings typically land under the user’s home (commonly
-`~/.claude`).
+Authenticate with `ANTHROPIC_API_KEY` or the CLI's login flow.
+Credentials and settings usually reside in `~/.claude`.
 
 ---
 
@@ -75,8 +74,8 @@ Credentials and settings typically land under the user’s home (commonly
 
 ### Persistence
 
-Ephemeral containers lose home-directory state.  Mount Claude config and
-related paths if you want login and settings to survive:
+Containers lose home-directory state on removal.  Mount Claude config
+and related paths to retain login and settings:
 
 ```bash
 docker run --rm -it \
@@ -94,6 +93,6 @@ workspace volume (already included when you bind the project root).
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Claude via multi-stage
-targets (`PROVIDER=claude` or `all`).  This directory is a standalone
-build so you can image Claude without the multi-agent graph.
+The root `Dockerfile` includes Claude via multi-stage targets
+(`PROVIDER=claude` or `all`).  This directory provides a standalone
+build without the multi-agent graph.

@@ -1,7 +1,7 @@
 # Cursor Agent container
 
 Debian-based image with [Cursor Agent](https://cursor.com/) CLI
-(`cursor-agent`) preinstalled, plus common editor and search tools
+(`cursor-agent`), plus common editor and search tools
 (`git`, `ripgrep`, `fd`, `vim`, `nano`, etc.).
 
 The default container user is `user` (override at build time with
@@ -66,11 +66,10 @@ environment.
 
 ### Persistence
 
-Notice: The agent binary tree lives under
-`/home/user/.local/share/cursor-agent/`.  If you bind-mount that path
-from the host, ensure the host tree contains a valid install (or seed it
-from the image).  Otherwise prefer leaving install assets in the image
-and only mounting config/auth directories the agent documents.
+The agent binary tree is at `/home/user/.local/share/cursor-agent/`.
+If bind-mounting this path, ensure the host tree contains a valid
+install (or seed it from the image).  Otherwise, keep install assets in
+the image and only mount config/auth directories the agent documents.
 
 ```bash
 # Example: keep host config separate from image install
@@ -88,6 +87,6 @@ actually uses.
 
 ## Related
 
-The monorepo root `Dockerfile` can also include Cursor Agent via
-multi-stage targets.  This directory is a standalone build so you can
-image `cursor-agent` without the multi-agent graph.
+The root `Dockerfile` can include Cursor Agent via multi-stage targets.
+This directory provides a standalone `cursor-agent` build without the
+multi-agent graph.
