@@ -10,6 +10,11 @@
 
 ## [20261125][]
 
+* Added:
+  * Add a `--cloud ORG/BUILDER` option to `build.sh` for Docker Build
+    Cloud; reject the option when Podman is selected.
+  * Add Docker Build Cloud support to
+    `tests/docker_build_test.sh` with `--cloud ORG/BUILDER`.
 * Changed:
   * Upgrade [Node.js][] to v26.13.1 in the root multi-stage image and
     the standalone `cline/`, `droid/`, `gemini/`, `openclaw/`,
@@ -21,12 +26,25 @@
   * Parse `build.sh` options with POSIX `getopts`, including long
     options.  Support grouped short options and `--` to end option
     parsing; require options to precede provider names.
+  * Enable Bash colour prompts for Ghostty by accepting `*-ghostty`
+    in the container user's `.bashrc`.  Applies to every provider in
+    the root multi-stage image and all standalone builds, in both
+    `production` and `development` environments.
+  * [OpenClaw][]: Upgrade to version 2026.7.35.  Applies to the root
+    multi-stage image and the standalone `openclaw/` build.
+  * [OpenCode][]:
+    * Upgrade to version 1.18.34.  Applies to the root multi-stage image
+      and the standalone `opencode/` build.
+    * Document retaining share, state, and configuration directories
+      beyond the container lifespan.
+  * [OpenWiki][]: Upgrade to version 0.6.1.  Applies to the root
+    multi-stage image and the standalone `openwiki-agent/` build.
+  * [Pi coding agent][]: Upgrade to version 1.0.0.  Applies to the root
+    multi-stage image and the standalone `pi/` build.
 
 ## [20261026][]
 
 * Added:
-  * Add a `--cloud ORG/BUILDER` option to `build.sh` for Docker Build
-    Cloud; reject the option when Podman is selected.
   * Add a `docker_builder` service to the Dev Container Compose
     overlay.  It is built from
     `.devcontainer/docker_builder.Dockerfile` on `alpine:3.24.1`
@@ -40,8 +58,6 @@
   * Add `tests/docker_build_test.sh` to build the root Dockerfile from
     inside the `agents` service against that daemon and report whether
     the build succeeds.
-  * Add Docker Build Cloud support to
-    `tests/docker_build_test.sh` with `--cloud ORG/BUILDER`.
   * Add a `podman_builder` service to the Dev Container Compose
     overlay.  It is built from
     `.devcontainer/podman_builder.Dockerfile` on `alpine:3.24.1`
@@ -68,10 +84,6 @@
   * Upgrade [Node.js][] to v24.22.1 in the root multi-stage image and
     the standalone `cline/`, `droid/`, `gemini/`, `openclaw/`,
     `openwiki-agent/`, and `pi/` builds.
-  * Enable Bash colour prompts for Ghostty by accepting `*-ghostty`
-    in the container user's `.bashrc`.  Applies to every provider in
-    the root multi-stage image and all standalone builds, in both
-    `production` and `development` environments.
   * Replace the Dev Container builders' TCP API listeners with Unix
     sockets on separate named volumes shared only with `agents`.
     Grant non-root access through supplemental GID 2375, mount socket
@@ -114,17 +126,6 @@
     additional binaries placed alongside `kiro-cli` are included.
     Applies to the root multi-stage image and the standalone `kiro/`
     build.
-  * [OpenClaw][]: Upgrade to version 2026.7.35.  Applies to the root
-    multi-stage image and the standalone `openclaw/` build.
-  * [OpenCode][]:
-    * Upgrade to version 1.18.34.  Applies to the root multi-stage image
-      and the standalone `opencode/` build.
-    * Document retaining share, state, and configuration directories
-      beyond the container lifespan.
-  * [OpenWiki][]: Upgrade to version 0.6.1.  Applies to the root
-    multi-stage image and the standalone `openwiki-agent/` build.
-  * [Pi coding agent][]: Upgrade to version 1.0.0.  Applies to the root
-    multi-stage image and the standalone `pi/` build.
 
 ## [20261004][]
 
