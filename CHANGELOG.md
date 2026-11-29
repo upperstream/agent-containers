@@ -26,6 +26,15 @@
   * Use `COPY --link` for independent copy layers and better build-cache
     reuse in the root, standalone, and Dev Container builder
     Dockerfiles.
+  * Define commit-message standards for all version-control systems,
+    combining the basic message standard, Conventional Commits 1.0.0
+    types, and documentation prose formatting.  Require 50-character
+    subjects with a type prefix and a description beginning with a verb
+    from the basic standard.  Use component scopes instead of agent-name
+    prefixes.
+    Add a local skill and update guidance, preserving attribution rules.
+    Apply documentation spelling rules to subjects, including verbs.
+    Use `Optimize` under the exception for commonly used spellings.
   * Parse `build.sh` options with POSIX `getopts`, including long
     options.  Support grouped short options and `--` to end option
     parsing; require options to precede provider names.

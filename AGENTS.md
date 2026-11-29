@@ -223,13 +223,15 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
 
 ## Documentation standards
 
-All Markdown in this repository follows the `document-standards` skill
-in `.agents/skills/document-standards/SKILL.md`.  Load it before
-editing any documentation.  Key points:
+All Markdown in this repository and commit-message prose follow the
+`document-standards` skill in
+`.agents/skills/document-standards/SKILL.md`.  Load it before editing
+documentation or composing a commit message.  Key points:
 
 - Two spaces after a full stop.
-- Wrap at 72 columns (enforced by `.markdownlint.json` MD013, tables
-  exempt).
+- Wrap prose at 72 columns (enforced for Markdown by
+  `.markdownlint.json` MD013, tables exempt).  Commit subjects have a
+  stricter 50-character limit.
 - British spelling (for example "flavour", "italicisation").
 - Sentences begin with a capital letter; rephrase rather than start
   with a lower-case identifier.
@@ -247,9 +249,9 @@ line endings, and trailing whitespace preserved in Markdown.
   at the end of the file.  Entries usually say whether a change
   "applies to the root multi-stage image and the standalone `<agent>/`
   build".
-- Commit subjects for agent changes are prefixed with the agent name:
-  `Cline: Upgrade to version 3.0.65`, `Herdr: Pin version to 0.8.2`.
-  Some history uses `fixup!` commits intended for later autosquash.
+- For commit messages in any version-control system, load
+  `.agents/skills/vcs-commit-message-standards/SKILL.md` and
+  `.agents/skills/vcs-commit-message-attribution/SKILL.md`.
 - `.vscode/settings.json` holds a cSpell word list; add new technical
   terms there if they are flagged.
 
