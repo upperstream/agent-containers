@@ -211,8 +211,11 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
   needs `iptables` for netavark.
 - The health checks verify the socket mode and group (`660:2375`)
   and ping the API with `curl --unix-socket`.  The `agents` service
-  waits for both builders through `depends_on` with
-  `condition: service_healthy`.
+  depends on both builders with `condition: service_started`, not
+  `service_healthy`.  Rootless Podman runs health checks from
+  systemd timers, so on a host without systemd (for example Devuan)
+  the status stays `starting` forever and podman-compose would never
+  start `agents`.  The build tests wait for the sockets themselves.
 - The host engine socket is never mounted into any service.
 - `docker-compose.tagged.yml` (untracked at the time of writing) runs
   a prebuilt image,

@@ -88,8 +88,11 @@ repository as a VS Code Dev Container:
   prevents changing socket files but does not restrict API commands.
   The builders set socket permissions to `0660` with group `builders`
   (GID 2375), and `agents` receives that supplemental group so access
-  does not depend on its user's UID or primary GID.  Socket-based
-  health checks gate startup of `agents`.  Run
+  does not depend on its user's UID or primary GID.  The builders
+  have socket-based health checks, but `agents` waits only for them
+  to start, because rootless Podman runs health checks from systemd
+  timers and never runs them on hosts without systemd.  The build
+  tests wait up to 30 seconds for each socket instead.  Run
   `tests/builder_socket_test.sh` inside `agents` to check API access
   and confirm that the former TCP endpoints are unavailable.
   The builders retain internet access for image pulls and builds.

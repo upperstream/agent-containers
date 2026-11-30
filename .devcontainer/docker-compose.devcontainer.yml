@@ -52,9 +52,9 @@ services:
       CONTAINER_HOST: unix:///run/podman-builder/podman.sock
     depends_on:
       docker_builder:
-        condition: service_healthy
+        condition: service_started
       podman_builder:
-        condition: service_healthy
+        condition: service_started
 
   docker_builder:
     build:

@@ -10,6 +10,12 @@
     `$HOME/.cline`, not `$HOME/.claude`.  Note the `GROK_HOME` and
     `KILO_HOME` fallbacks, which do not follow the `$HOME/.<agent>`
     pattern.
+  * Start the Dev Container `agents` service once `docker_builder` and
+    `podman_builder` have started instead of waiting for them to become
+    healthy.  Rootless Podman runs health checks from systemd timers,
+    so on hosts without systemd the builders stayed `starting` and
+    `agents` never started.  The build tests already wait for the
+    builder sockets.
 
 ## [20261125][]
 
