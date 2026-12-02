@@ -6,6 +6,10 @@
   * Shorten the root, agent, and Dev Container READMEs following a Gemma
     review, preserving commands, version pins, and safety guidance.
 * Fixed:
+  * Fix cloud builder argument parsing in `build.sh` for both
+    `--cloud ORG/BUILDER` and `--cloud=ORG/BUILDER`.  Preserve provider
+    names and surrounding options, and extend the built-in self-test
+    with regression coverage.
   * Correct the `CLINE_HOME` fallback described in `AGENTS.md`: it is
     `$HOME/.cline`, not `$HOME/.claude`.  Note the `GROK_HOME` and
     `KILO_HOME` fallbacks, which do not follow the `$HOME/.<agent>`

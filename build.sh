@@ -78,6 +78,7 @@ parse_args() {
 	build_all=no
 	cloud_builder=
 	providers=
+	arg_count=$#
 	OPTIND=1
 	# Treat '-' as an option with an argument to handle long options.
 	while getopts ':hHka-:' opt; do
@@ -98,7 +99,7 @@ parse_args() {
 					keep-going) keep_going=yes ;;
 					all) build_all=yes ;;
 					test)
-						if [ "$#" -ne 1 ]; then
+						if [ "$arg_count" -ne 1 ]; then
 							echo "error: --test takes no other arguments" >&2
 							exit 2
 						fi
@@ -106,6 +107,7 @@ parse_args() {
 						exit $?
 						;;
 					cloud)
+						shift "$((OPTIND - 1))"
 						if [ "$#" -eq 0 ] || [ -z "$1" ]; then
 							echo "error: --cloud requires ORG/BUILDER" >&2
 							usage >&2
@@ -113,9 +115,10 @@ parse_args() {
 						fi
 						cloud_builder=$1
 						shift
+						OPTIND=1
 						;;
 					cloud=*)
-						cloud_builder=${arg#--cloud=}
+						cloud_builder=${OPTARG#cloud=}
 						if [ -z "$cloud_builder" ]; then
 							echo "error: --cloud requires ORG/BUILDER" >&2
 							usage >&2
@@ -818,19 +821,29 @@ EOF
 
 	t_repo_init
 	t_run 0 "P13 Docker Build Cloud builder argument" \
-		--cloud acme/default root
+		--cloud acme/default grok pi
 	t_logline P13 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=. tag=agents:latest"
+		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
 	t_logline P13 2 \
-		"buildx 2 builder=cloud-acme-default load=yes ctx=. tag=agents:dev"
-	t_expect_lines P13 2
+		"buildx 2 builder=cloud-acme-default load=yes ctx=pi tag=pi:latest"
+	t_logline P13 3 \
+		"buildx 3 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+	t_logline P13 4 \
+		"buildx 4 builder=cloud-acme-default load=yes ctx=pi tag=pi:dev"
+	t_expect_lines P13 4
 
 	t_repo_init
 	t_run 0 "P14 Docker Build Cloud equals form" \
-		--cloud=acme/default root
+		--cloud=acme/default grok pi
 	t_logline P14 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=. tag=agents:latest"
-	t_expect_lines P14 2
+		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+	t_logline P14 2 \
+		"buildx 2 builder=cloud-acme-default load=yes ctx=pi tag=pi:latest"
+	t_logline P14 3 \
+		"buildx 3 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+	t_logline P14 4 \
+		"buildx 4 builder=cloud-acme-default load=yes ctx=pi tag=pi:dev"
+	t_expect_lines P14 4
 
 	t_repo_init
 	t_run 2 "P15 missing cloud builder" --cloud
@@ -860,6 +873,51 @@ EOF
 	fi
 	t_out_has P17 "--cloud is not supported with Podman"
 	t_expect_lines P17 0
+
+	t_repo_init
+	t_run 0 "C1 cloud without providers defaults to root" \
+		--cloud acme/default
+	t_logline C1 1 \
+		"buildx 1 builder=cloud-acme-default load=yes ctx=. tag=agents:latest"
+	t_logline C1 2 \
+		"buildx 2 builder=cloud-acme-default load=yes ctx=. tag=agents:dev"
+	t_expect_lines C1 2
+
+	t_run 0 "C2 option before cloud" -k --cloud acme/default grok
+	t_logline C2 1 \
+		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+	t_logline C2 2 \
+		"buildx 2 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+	t_expect_lines C2 2
+
+	t_run_fail 1 "C3 options after cloud" 5 --cloud acme/default -ka
+	t_expect_lines C3 40
+	t_logline C3 1 \
+		"buildx 1 builder=cloud-acme-default load=yes ctx=. tag=agents:latest"
+	t_logline C3 40 \
+		"buildx 40 builder=cloud-acme-default load=yes ctx=pi tag=pi:dev"
+	t_out_has C3 "cline (production)"
+	t_out_has C3 "Successfully built:"
+
+	t_run 0 "C4 end of options after cloud" \
+		--cloud acme/default -- grok
+	t_logline C4 1 \
+		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+	t_logline C4 2 \
+		"buildx 2 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+	t_expect_lines C4 2
+
+	t_run 2 "C5 empty cloud builder argument" --cloud "" grok
+	t_out_has C5 "--cloud requires ORG/BUILDER"
+	t_expect_lines C5 0
+
+	t_run 2 "C6 empty cloud builder equals form" --cloud= grok
+	t_out_has C6 "--cloud requires ORG/BUILDER"
+	t_expect_lines C6 0
+
+	t_run 2 "C7 test rejects cloud option" --cloud acme/default --test
+	t_out_has C7 "--test takes no other arguments"
+	t_expect_lines C7 0
 
 	# P18: neither podman nor docker on PATH (and DOCKER unset)
 	t_repo_init
