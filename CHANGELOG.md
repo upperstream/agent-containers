@@ -6,6 +6,10 @@
   * Shorten the root, agent, and Dev Container READMEs following a Gemma
     review, preserving commands, version pins, and safety guidance.
 * Fixed:
+  * Fix unknown short option handling in `build.sh`: report the option
+    and exit with status 2 without building images.  Extend the
+    self-test to check that rejection prevents builds, including for
+    grouped short options.
   * Fix cloud builder argument parsing in `build.sh` for both
     `--cloud ORG/BUILDER` and `--cloud=ORG/BUILDER`.  Preserve provider
     names and surrounding options, and extend the built-in self-test

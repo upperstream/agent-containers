@@ -132,8 +132,8 @@ parse_args() {
 						;;
 				esac
 				;;
-			-*)
-				echo "error: unknown option: $arg" >&2
+			\?)
+				echo "error: unknown option: -$OPTARG" >&2
 				usage >&2
 				exit 2
 				;;
@@ -811,6 +811,7 @@ EOF
 	t_repo_init
 	t_run 2 "P11 unknown option" -x
 	t_out_has P11 "unknown option: -x"
+	t_expect_lines P11 0
 
 	t_repo_init
 	t_run 0 "P12 help" -h
@@ -984,6 +985,10 @@ EOF
 	t_run 2 "P24 test rejects another option" -k --test
 	t_out_has P24 "--test takes no other arguments"
 	t_expect_lines P24 0
+
+	t_run 2 "P25 unknown grouped short option" -kx
+	t_out_has P25 "unknown option: -x"
+	t_expect_lines P25 0
 
 	echo
 	echo "PASS=$t_pass FAIL=$t_fail"
