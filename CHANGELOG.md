@@ -24,6 +24,11 @@
     so on hosts without systemd the builders stayed `starting` and
     `agents` never started.  The build tests already wait for the
     builder sockets.
+  * Add the Podman-only `userns_mode: keep-id` and
+    `x-podman.in_pod: false` settings to a new
+    `docker-compose.podman.yml` override, so `docker-compose.yml`
+    works with Docker on Linux, macOS, and Windows again.  Podman users
+    add the override with `-f`.
 
 ## [20261125][]
 
@@ -110,6 +115,11 @@
     documentation and the existing changelog before every commit, and
     keep unrelated changes out of the commit.  Document this workflow
     and link the attribution skill in `README.md`.
+  * Preserve the host user's UID and GID with rootless Podman by setting
+    `userns_mode: keep-id` for `agents` in `docker-compose.yml`.
+    Disable automatic pod creation in podman-compose with
+    `x-podman.in_pod: false` so the service can use its own user
+    namespace.  Document the Docker compatibility requirement.
   * Upgrade [Node.js][] to v24.22.1 in the root multi-stage image and
     the standalone `cline/`, `droid/`, `gemini/`, `openclaw/`,
     `openwiki-agent/`, and `pi/` builds.

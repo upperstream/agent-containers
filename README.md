@@ -30,6 +30,32 @@ arguments, host-directory mounts, and interactive shell settings for the
 `agents` service.  It reuses the Dockerfile rather than replacing or
 duplicating the image build configuration.
 
+For rootless Podman, add the
+[`docker-compose.podman.yml`](docker-compose.podman.yml) override after
+the other Compose files.  It sets `userns_mode: keep-id` for `agents` to
+map the host user's UID and GID to the same IDs inside the container,
+preserving ownership when accessing bind-mounted files.  Its top-level
+`x-podman.in_pod: false` setting disables automatic pod creation in
+podman-compose so the service can use its own user namespace.  Docker
+does not support `keep-id`, so do not use this file with a Docker
+engine:
+
+```bash
+podman compose -f docker-compose.yml -f docker-compose.podman.yml up
+```
+
+The `.devcontainer/devcontainer.json` file lists a fixed set of Compose
+files and does not include this override.  To start the Dev Container
+services with Podman from the command line, list all three files:
+
+```bash
+podman compose \
+  -f docker-compose.yml \
+  -f .devcontainer/docker-compose.devcontainer.yml \
+  -f docker-compose.podman.yml \
+  up
+```
+
 The `.devcontainer/` directory contains configuration for using this
 repository as a VS Code Dev Container:
 

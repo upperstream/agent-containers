@@ -1,0 +1,11 @@
+# Podman-only settings; Docker rejects userns_mode keep-id.  Layer this
+# file after docker-compose.yml (and any other overlays) with -f.
+
+x-podman:
+  # A pod shares one user namespace, so agents could not use keep-id.
+  in_pod: false
+
+services:
+  agents:
+    # Map the host user's UID and GID to the same IDs in the container.
+    userns_mode: keep-id

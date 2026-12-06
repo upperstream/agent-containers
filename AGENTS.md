@@ -182,6 +182,11 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
   `$HOME/.<agent>` (for example `CLINE_HOME` to `$HOME/.cline`), but
   `GROK_HOME` falls back to `$HOME/grok_home`, and `KILO_HOME` to
   `$HOME/kilo`, which is mounted at `/mnt/kilo`.
+- Podman-only settings live in `docker-compose.podman.yml`, layered
+  last with `-f`: `userns_mode: keep-id` for `agents` and
+  `x-podman.in_pod: false` (a pod would force one shared user
+  namespace).  Docker rejects `keep-id`, so keep both out of
+  `docker-compose.yml`.  `devcontainer.json` does not list this file.
 - `.devcontainer/devcontainer.json` layers
   `docker-compose.devcontainer.yml` on top, switching to
   `CONTAINER_USER=devcontainer` and `ENVIRONMENT=development`, and

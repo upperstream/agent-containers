@@ -12,6 +12,7 @@
       "color",
       "crun",
       "dedup",
+      "Devuan",
       "doas",
       "Dockerfiles",
       "dpkg",
@@ -57,6 +58,7 @@
       "tagset",
       "tdir",
       "usermod",
+      "userns",
       "xterm"
     ]
 }
