@@ -18,115 +18,40 @@ the shared layout and how to build.
 
 ## Dockerfile and Docker Compose
 
-The root [`Dockerfile`](Dockerfile) is the complete Docker image
-configuration: it defines the build stages, installed tools, and default
-runtime settings.  You can build it with `docker build` and run the
-resulting image with `docker run`; Docker Compose is not required.
+The root [`Dockerfile`](Dockerfile) defines build stages, installed
+tools, and default runtime settings.  Build it with `docker build` and
+run the image with `docker run`; Docker Compose is optional.
 
-The [`docker-compose.yml`](docker-compose.yml) file configures Docker
-Compose as an optional convenience wrapper around that Dockerfile.  It
-uses the repository root as the build context and supplies build
-arguments, host-directory mounts, and interactive shell settings for the
-`agents` service.  It reuses the Dockerfile rather than replacing or
-duplicating the image build configuration.
+The [`docker-compose.yml`](docker-compose.yml) file is an optional
+Docker Compose wrapper using the repository root as build context.  It
+reuses the Dockerfile, supplying build arguments, host-directory mounts,
+and interactive shell settings for `agents` without duplicating the
+image build configuration.
 
 For rootless Podman, add the
 [`docker-compose.podman.yml`](docker-compose.podman.yml) override after
-the other Compose files.  It sets `userns_mode: keep-id` for `agents` to
-map the host user's UID and GID to the same IDs inside the container,
-preserving ownership when accessing bind-mounted files.  Its top-level
-`x-podman.in_pod: false` setting disables automatic pod creation in
-podman-compose so the service can use its own user namespace.  Docker
-does not support `keep-id`, so do not use this file with a Docker
-engine:
+the other Compose files.  It uses `userns_mode: keep-id` for `agents` to
+map the host user's UID/GID to the same container IDs, preserving
+bind-mounted file ownership.  The top-level `x-podman.in_pod: false`
+disables automatic pod creation in podman-compose so the service can use
+its own user namespace.  Docker does not support `keep-id`; do not use
+this file with Docker:
 
 ```bash
 podman compose -f docker-compose.yml -f docker-compose.podman.yml up
 ```
 
-The `.devcontainer/devcontainer.json` file lists a fixed set of Compose
-files and does not include this override.  To start the Dev Container
-services with Podman from the command line, list all three files:
+## Dev Container
 
-```bash
-podman compose \
-  -f docker-compose.yml \
-  -f .devcontainer/docker-compose.devcontainer.yml \
-  -f docker-compose.podman.yml \
-  up
-```
+The `.devcontainer/` directory provides separate Docker and Podman
+configurations for developing in this repository.  Both include the
+agent tools and sibling Docker and Podman builders for build tests.
 
-The `.devcontainer/` directory contains configuration for using this
-repository as a VS Code Dev Container:
-
-- The `.devcontainer/devcontainer.json` configuration file sets up the
-  dev container by loading both the root `docker-compose.yml` and the
-  `docker-compose.devcontainer.yml` override.  It targets the `agents`
-  service, sets the workspace folder to `/workspaces/agent-containers`,
-  mounts the host's Claude and Hermes directories to the `devcontainer`
-  user's home, passes through the `TERM` environment variable, runs
-  `git config --global --add safe.directory` as a post-create command,
-  and configures the terminal to use bash.  The container runs as the
-  non-root `devcontainer` user.
-- The `.devcontainer/docker-compose.devcontainer.yml` configuration file
-  provides Docker Compose overrides for the dev container.  It sets
-  build arguments to use `CONTAINER_USER=devcontainer`,
-  `ENVIRONMENT=development`, and `NANO_CLASSIC_KEYBINDINGS=yes`.  It
-  mounts the host Claude, Grok, and Hermes directories (with
-  environment variable fallbacks) to `/home/devcontainer/`, and mounts
-  `/dev/null` over the default `/home/user/.claude` and
-  `/home/user/.hermes` to prevent conflicts with the standard image
-  layout.  It also starts a `docker_builder` service, built from
-  `.devcontainer/docker_builder.Dockerfile` on `alpine:3.24.1`, that
-  runs a Docker daemon.  The host Docker socket is not mounted into
-  `agents`; clients use the sibling engine instead.  The service
-  sets `DOCKER_HOST` to `unix:///run/docker-builder/docker.sock`.
-  The socket directory is shared through the `docker_builder_socket`
-  volume, mounted only into that builder and `agents`.  There is no
-  TCP API listener.  Engine state in `docker_builder` is stored
-  on the `docker_builder_data` volume at `/var/lib/docker` so image
-  layers are not written on the container overlayfs.  The daemon
-  disables Docker 29's containerd overlayfs snapshotter, so the
-  legacy graph driver can use overlay2 or fall back to vfs.  Run
-  `tests/docker_build_test.sh` in `agents` to build the root
-  [`Dockerfile`](Dockerfile) against `docker_builder` and check
-  whether the build succeeds.  To use Docker Build Cloud, first sign
-  in to Docker and register a cloud builder with
-  `docker buildx create --driver cloud ORG/BUILDER`.  Pass
-  `--cloud ORG/BUILDER` (or `--cloud=ORG/BUILDER`) to the helper.  It
-  selects the corresponding `cloud-ORG-BUILDER` builder with Docker
-  Buildx and loads the result into `docker_builder`.  The
-  `podman_builder` service is built from
-  `.devcontainer/podman_builder.Dockerfile` on `alpine:3.24.1`
-  and runs a Podman API service.  The host container engine is not
-  mounted into `agents`.  The `agents` service sets `CONTAINER_HOST`
-  to `unix:///run/podman-builder/podman.sock`.  The socket directory
-  is shared through the `podman_builder_socket` volume, mounted only
-  into that builder and `agents`.  There is no TCP API listener.
-  Engine state in `podman_builder` is stored on the
-  `podman_builder_data` volume at `/var/lib/containers` so the
-  kernel overlay driver can be used.  The image installs iptables so
-  netavark can set up networks for build containers.  Run
-  `tests/podman_build_test.sh` in
-  `agents` to build the root [`Dockerfile`](Dockerfile) against
-  `podman_builder` and check whether the build succeeds.
-  Both socket volumes are mounted read-only into `agents`; this
-  prevents changing socket files but does not restrict API commands.
-  The builders set socket permissions to `0660` with group `builders`
-  (GID 2375), and `agents` receives that supplemental group so access
-  does not depend on its user's UID or primary GID.  The builders
-  have socket-based health checks, but `agents` waits only for them
-  to start, because rootless Podman runs health checks from systemd
-  timers and never runs them on hosts without systemd.  The build
-  tests wait up to 30 seconds for each socket instead.  Run
-  `tests/builder_socket_test.sh` inside `agents` to check API access
-  and confirm that the former TCP endpoints are unavailable.
-  The builders retain internet access for image pulls and builds.
-  This isolates API access from ordinary peer containers, not from
-  the host administrator.  Both builders remain privileged, and API
-  access grants full control of their engines.  Rebuild the Dev
-  Container to apply socket mounts, group membership, and listeners;
-  existing engine data volumes can be retained.
+See the [Dev Container guide](.devcontainer/README.md) for setup and
+opening either configuration in VS Code or with the Dev Container CLI,
+host-directory mounts, and builder troubleshooting.  Select both the
+configuration and the matching host engine; the Podman configuration
+does not switch the engine executable automatically.
 
 ---
 
@@ -188,10 +113,9 @@ directly as `codex` (substitute `user` if you set `CONTAINER_USER`).
 
 ## Build: standalone image
 
-Use Docker with BuildKit or a Podman version that accepts `COPY --link`.
-The Dockerfiles use linked copy layers so unchanged agent files can be
-reused from the build cache when earlier layers change.  This applies to
-the root, standalone, and Dev Container builder images.
+Use Docker with BuildKit or Podman with `COPY --link` support.
+Linked copy layers reuse cached unchanged agent files when earlier
+layers change, in root, standalone, and Dev Container builder images.
 
 Build a single agent from its directory (recommended when you only need
 one tool):
@@ -223,9 +147,9 @@ docker build -t grok:dev -f grok/Dockerfile \
 
 ## Build: root multi-stage Dockerfile
 
-The top-level [`Dockerfile`](Dockerfile) defines intermediate stages for
-every agent (and `all`), then selects the payload with `PROVIDER` and
-the final flavour with `ENVIRONMENT`:
+The root [`Dockerfile`](Dockerfile) defines intermediate stages for each
+agent and `all`, selecting the payload via `PROVIDER` and the final
+flavour via `ENVIRONMENT`:
 
 ```text
 PROVIDER stage  →  production (chown home)
@@ -293,10 +217,9 @@ Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
 downgraded to the specified version.  Otherwise the npm bundled with
 Node.js is kept.
 
-Prefer **standalone** Dockerfiles for a minimal build context and docs
-next to one install path.  Prefer the **root** Dockerfile for one image
-with many agents on `PATH`, or when iterating on the shared multi-stage
-graph.
+Use standalone Dockerfiles for minimal build contexts and docs next to
+one install path.  Use the root Dockerfile for one image with many
+agents on `PATH`, or to iterate on the shared multi-stage graph.
 
 ### What `PROVIDER=all` installs
 
@@ -482,8 +405,12 @@ Detailed mount recipes for tools that install into a home directory
 ├── README.md                       # This file
 ├── AGENTS.md                       # Coding-agent guidance
 ├── .agents/                        # Instructions to the coding agents
-├── .devcontainer/                  # VS Code Dev Container configuration
-│   ├── devcontainer.json
+├── .devcontainer/                  # Dev Container configuration
+│   ├── README.md                  # Docker, Podman, VS Code and CLI
+│   ├── docker/
+│   │   └── devcontainer.json
+│   ├── podman/
+│   │   └── devcontainer.json
 │   ├── docker-compose.devcontainer.yml
 │   ├── docker_builder.Dockerfile   # Docker daemon for build tests
 │   └── podman_builder.Dockerfile   # Podman service for build tests

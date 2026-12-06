@@ -2,6 +2,13 @@
 
 ## [Unreleased][]
 
+* Added:
+  * Add separate Dev Container configurations in `.devcontainer/docker/`
+    and `.devcontainer/podman/`.  The Podman configuration also loads
+    `docker-compose.podman.yml` to preserve the host user's identity.
+  * Add `.devcontainer/README.md` with Docker and Podman opening
+    instructions for VS Code and the Dev Container CLI.  Move detailed
+    Dev Container documentation there and link it from the root README.
 * Changed:
   * Shorten the root, agent, and Dev Container READMEs following a Gemma
     review, preserving commands, version pins, and safety guidance.
