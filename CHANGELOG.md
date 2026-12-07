@@ -3,6 +3,13 @@
 ## [Unreleased][]
 
 * Added:
+  * Add [Gemini API CLI][] (`gemini-api`, version `v0.5.0`, configurable
+    via `GEMINI_API_VERSION`) to the root multi-stage `all` image as a
+    tool for agents; no standalone image is planned.
+  * Bind-mount `${GEMINI_API_HOME:-$HOME/.config/gemini-api}` at
+    `~/.config/gemini-api` in `docker-compose.yml` and
+    `.devcontainer/docker-compose.devcontainer.yml` to persist
+    [Gemini API CLI][] configuration.
   * Add separate Dev Container configurations in `.devcontainer/docker/`
     and `.devcontainer/podman/`.  The Podman configuration also loads
     `docker-compose.podman.yml` to preserve the host user's identity.
@@ -382,6 +389,8 @@
   "charmbracelet/crush: Glamourous agentic coding for all 💘"
 [Droid CLI]: https://factory.com/product/cli
   "Factory Terminal UI | Interactive AI Agents in Your Terminal"
+[Gemini API CLI]: https://github.com/google-gemini/gemini-api-cli
+  "google-gemini/gemini-api-cli"
 [Gemini CLI]: https://github.com/google-gemini/gemini-cli
   "Google Gemini CLI"
 [GitHub Copilot CLI]: https://github.com/features/copilot/cli

@@ -17,6 +17,7 @@ services:
       - ${CRUSH_HOME:-$HOME/.crush}:/home/user/.crush:cached,Z
       - ${CURSOR_HOME:-$HOME/.cursor}:/home/user/.cursor:cached,Z
       - ${FACTORY_HOME:-$HOME/.factory}:/home/user/.factory:cached,Z
+      - ${GEMINI_API_HOME:-$HOME/.config/gemini-api}:/home/user/.config/gemini-api:cached,Z
       - ${GEMINI_HOME:-$HOME/.gemini}:/home/user/.gemini:cached,Z
       - ${GROK_HOME:-$HOME/grok_home}:/home/user/.grok:cached,Z
       - ${HERMES_HOME:-$HOME/.hermes}:/home/user/.hermes:cached,Z

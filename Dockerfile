@@ -10,6 +10,7 @@ ARG CODEX_RELEASE=0.157.1           # 'latest' or '0.142.5'
 ARG COPILOT_VERSION=1.0.91          # 'latest', 'prerelease', or 'v0.0.369'
 ARG CRUSH_VERSION=v0.96.1           # 'nightly' or 'v0.89.0'
 ARG DROID_VERSION=0.209.0           # 'latest' or '0.209.0'
+ARG GEMINI_API_VERSION=v0.5.0
 ARG GEMINI_RELEASE=0.55.1           # 'latest', 'preview', 'nightly', or '0.55.1'
 ARG GROK_CHANNEL
 ARG GROK_VERSION=1.0.5              # '1.0.5'
@@ -215,6 +216,13 @@ COPY --link --from=droid_builder "/usr/local/node-${NODE_VERSION}/lib/node_modul
 RUN ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/droid/bin/droid" /usr/local/bin/droid && \
     ln -s /usr/local/"node-${NODE_VERSION}"/bin/* /usr/local/bin/
 
+FROM builder_base AS gemini_api_builder
+ARG GEMINI_API_VERSION  # derived from global default
+
+RUN cd /tmp && \
+    curl -fsSL "https://github.com/google-gemini/gemini-api-cli/releases/download/${GEMINI_API_VERSION}/gemini-api_Linux_$(uname -m | sed 's/aarch64/arm64/').tar.gz" | \
+    tar -zxf -
+
 FROM node_base AS gemini_builder
 ARG GEMINI_RELEASE  # global default
 ARG NODE_VERSION    # global default
@@ -415,6 +423,8 @@ COPY --link --from=crush_builder /root/*/crush /usr/local/bin/crush
 COPY --link --from=cursor_builder /root/.local/share/cursor-agent/versions "/home/${CONTAINER_USER}/.local/share/cursor-agent/versions"
 
 COPY --link --from=droid_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/droid" "/usr/local/node-${NODE_VERSION}/lib/node_modules/droid"
+
+COPY --link --from=gemini_api_builder /tmp/gemini-api /usr/local/bin/gemini-api
 
 COPY --link --from=gemini_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/@google" "/usr/local/node-${NODE_VERSION}/lib/node_modules/@google"
 

@@ -200,6 +200,7 @@ defaults/comments):
 | `COPILOT_VERSION`          | `1.0.91` (`latest` or a version)                                |
 | `CRUSH_VERSION`            | `v0.96.1` (release tag or `nightly`)                            |
 | `DROID_VERSION`            | `0.209.0` (version of the `droid` npm package, or `latest`)     |
+| `GEMINI_API_VERSION`       | `v0.5.0` (Gemini API CLI release tag; `PROVIDER=all` only)      |
 | `GEMINI_RELEASE`           | `0.55.1` (`latest`, `preview`, or `nightly`)                    |
 | `GROK_CHANNEL`             | unset                                                           |
 | `GROK_VERSION`             | `1.0.5`                                                         |
@@ -227,9 +228,9 @@ The `all` stage copies builders into `/usr/local/bin` (or home trees)
 and adds symlinks for Node-based CLIs and tools that live under home:
 
 `aider`, `agy`, `claude`, `cline`, `codex`, `copilot`, `crush`,
-`cursor-agent`, `droid`, `gemini`, `grok`, `herdr`, `hermes`, `kilo`,
-`kiro-cli`, `openclaw`, `opencode`, `openwiki`, `pi`, plus Node/npm on
-`PATH`.
+`cursor-agent`, `droid`, `gemini`, `gemini-api`, `grok`, `herdr`,
+`hermes`, `kilo`, `kiro-cli`, `openclaw`, `opencode`, `openwiki`, `pi`,
+plus Node/npm on `PATH`.
 
 It also appends `$HOME/.local/bin` to the container user's `.bashrc`.
 
@@ -393,6 +394,11 @@ across runs.
 
 Detailed mount recipes for tools that install into a home directory
 (especially Grok and Kilo) are in those agents' READMEs.
+
+For Gemini API CLI, `docker-compose.yml` and
+`.devcontainer/docker-compose.devcontainer.yml` bind-mount
+`${GEMINI_API_HOME:-$HOME/.config/gemini-api}` on
+`~/.config/gemini-api` to persist its configuration.
 
 ---
 
