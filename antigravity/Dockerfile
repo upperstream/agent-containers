@@ -1,6 +1,7 @@
 ARG CONTAINER_USER=user         # 'user'
 ARG ENVIRONMENT=production      # 'development' or 'production'
 ARG NANO_CLASSIC_KEYBINDINGS    # 'yes', default to 'no'
+ARG ANTIGRAVITY_VERSION=1.5.22  # 'latest' or '1.5.22'
 
 FROM debian:trixie-slim AS builder_base
 RUN apt-get update && \
@@ -27,8 +28,21 @@ EOF
 EOT
 
 FROM builder_base AS agy_builder
-RUN curl -fsSL https://antigravity.google/cli/install.sh > antigravity_installer.sh
-RUN bash antigravity_installer.sh
+ARG ANTIGRAVITY_VERSION         # global default
+
+RUN case "$(uname -m)" in \
+        x86_64|amd64) arch=x64 ;; \
+        arm64|aarch64) arch=arm64 ;; \
+        *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac && \
+    if [ -z "${ANTIGRAVITY_VERSION}" ] || [ "${ANTIGRAVITY_VERSION}" = "latest" ]; then \
+        url="https://github.com/google-antigravity/antigravity-cli/releases/latest/download/agy_cli_linux_${arch}.tar.gz"; \
+    else \
+        url="https://github.com/google-antigravity/antigravity-cli/releases/download/${ANTIGRAVITY_VERSION}/agy_cli_linux_${arch}.tar.gz"; \
+    fi && \
+    curl -fsSL "$url" | tar -xz -C /tmp antigravity && \
+    install -Dm0755 /tmp/antigravity /root/.local/bin/agy && \
+    rm -f /tmp/antigravity
 
 FROM container_base AS production
 ARG CONTAINER_USER  # global default

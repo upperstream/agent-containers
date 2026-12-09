@@ -4,6 +4,7 @@ ARG AIDER_VERSION=0.86.2
 ARG NANO_CLASSIC_KEYBINDINGS        # 'yes', default to 'no'
 ARG NODE_VERSION=v26.13.1
 ARG NPM_VERSION=
+ARG ANTIGRAVITY_VERSION=1.5.22      # 'latest' or '1.5.22'
 ARG CLAUDE_VERSION=2.1.283          # 'latest', 'stable', or a version
 ARG CLINE_RELEASE=3.0.65            # 'nightly' or '3.0.65'
 ARG CODEX_RELEASE=0.157.1           # 'latest' or '0.142.5'
@@ -92,8 +93,21 @@ COPY --link --from=aider_builder "/home/${CONTAINER_USER}/.local/share/uv" "/hom
 RUN ln -s "/home/${CONTAINER_USER}/.local/share/uv/tools/aider-chat/bin/aider" /usr/local/bin/aider
 
 FROM builder_base AS agy_builder
-RUN curl -fsSL https://antigravity.google/cli/install.sh > antigravity_installer.sh
-RUN bash antigravity_installer.sh
+ARG ANTIGRAVITY_VERSION             # global default
+
+RUN case "$(uname -m)" in \
+        x86_64|amd64) arch=x64 ;; \
+        arm64|aarch64) arch=arm64 ;; \
+        *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac && \
+    if [ -z "${ANTIGRAVITY_VERSION}" ] || [ "${ANTIGRAVITY_VERSION}" = "latest" ]; then \
+        url="https://github.com/google-antigravity/antigravity-cli/releases/latest/download/agy_cli_linux_${arch}.tar.gz"; \
+    else \
+        url="https://github.com/google-antigravity/antigravity-cli/releases/download/${ANTIGRAVITY_VERSION}/agy_cli_linux_${arch}.tar.gz"; \
+    fi && \
+    curl -fsSL "$url" | tar -xz -C /tmp antigravity && \
+    install -Dm0755 /tmp/antigravity /root/.local/bin/agy && \
+    rm -f /tmp/antigravity
 
 FROM container_base AS antigravity
 ARG CONTAINER_USER  # global default

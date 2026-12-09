@@ -17,6 +17,11 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Antigravity CLI][]: Pin to version `1.5.22` by default using
+    `ANTIGRAVITY_VERSION` (`latest`, empty, or a release tag),
+    downloading the prebuilt Linux release tarball from GitHub
+    Releases.  Applies to the root multi-stage image and the standalone
+    `antigravity/` build.
   * Shorten the root, agent, and Dev Container READMEs following a Gemma
     review, preserving commands, version pins, and safety guidance.
 * Fixed:
@@ -379,6 +384,8 @@
 
 [Aider]: https://aider.chat/
   "Aider - AI Pair Programming in Your Terminal"
+[Antigravity CLI]: https://github.com/google-antigravity/antigravity-cli
+  "google-antigravity/antigravity-cli"
 [Claude Code]: https://claude.com/product/claude-code
   "Claude Code by Anthropic | AI Coding Agent, Terminal, IDE"
 [Cline]: https://cline.bot/cli

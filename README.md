@@ -194,6 +194,7 @@ defaults/comments):
 | `NODE_VERSION`             | `v26.13.1`; Node.js for all agents, including OpenWiki          |
 | `NPM_VERSION`              | unset; npm version to upgrade/downgrade to                      |
 | `AIDER_VERSION`            | `0.86.2`; `aider-chat` version installed with uv                |
+| `ANTIGRAVITY_VERSION`      | `1.5.22` (`latest` or a version)                                |
 | `CLAUDE_VERSION`           | `2.1.283`; Claude Code version installed (or `latest`/`stable`) |
 | `CLINE_RELEASE`            | `3.0.65` (`nightly` or a version)                               |
 | `CODEX_RELEASE`            | `0.157.1` (`latest` or a version)                               |

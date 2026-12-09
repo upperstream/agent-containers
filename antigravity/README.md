@@ -30,12 +30,19 @@ docker build -t antigravity -f antigravity/Dockerfile antigravity
 | `CONTAINER_USER`           | `user`       | Non-root user created in the image                       |
 | `ENVIRONMENT`              | `production` | `production` or `development` (adds `doas`/sudo tooling) |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
+| `ANTIGRAVITY_VERSION`      | `1.5.22`     | Antigravity CLI release version (`latest` or a version)  |
 
 Examples:
 
 ```bash
 docker build -t antigravity:dev --build-arg ENVIRONMENT=development .
+docker build -t antigravity:1.5.22 --build-arg ANTIGRAVITY_VERSION=1.5.22 .
 ```
+
+The builder uses `debian:trixie-slim` and downloads the prebuilt GitHub
+release tarball (`agy_cli_linux_<arch>.tar.gz`) for the current
+architecture (`x64`/`arm64`).  Set `ANTIGRAVITY_VERSION` to `latest` (or
+empty) to install the latest GitHub release.
 
 See the root [README](../README.md#development-image-privileges) for
 development-image privilege setup.
