@@ -5,7 +5,7 @@ ARG NANO_CLASSIC_KEYBINDINGS        # 'yes', default to 'no'
 ARG NODE_VERSION=v26.13.1
 ARG NPM_VERSION=
 ARG ANTIGRAVITY_VERSION=1.5.22      # 'latest' or '1.5.22'
-ARG CLAUDE_VERSION=2.1.283          # 'latest', 'stable', or a version
+ARG CLAUDE_VERSION=2.1.334          # 'latest', 'stable', or a version
 ARG CLINE_RELEASE=3.0.65            # 'nightly' or '3.0.65'
 ARG CODEX_RELEASE=0.157.1           # 'latest' or '0.142.5'
 ARG COPILOT_VERSION=1.0.91          # 'latest', 'prerelease', or 'v0.0.369'

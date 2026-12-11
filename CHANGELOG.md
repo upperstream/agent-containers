@@ -17,6 +17,8 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Claude Code][]: Upgrade to version 2.1.334.  Applies to the root
+    multi-stage image and the standalone `claude/` build.
   * [Antigravity CLI][]: Pin to version `1.5.22` by default using
     `ANTIGRAVITY_VERSION` (`latest`, empty, or a release tag),
     downloading the prebuilt Linux release tarball from GitHub
