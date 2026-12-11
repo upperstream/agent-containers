@@ -49,6 +49,7 @@ services:
       # Socket access survives Dev Container UID/GID remapping.
       - "2375"
     environment:
+      CLAUDE_CONFIG_DIR: /home/devcontainer/.claude
       # Sibling builders only; host engine sockets are not mounted.
       DOCKER_HOST: unix:///run/docker-builder/docker.sock
       CONTAINER_HOST: unix:///run/podman-builder/podman.sock

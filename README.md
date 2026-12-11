@@ -401,6 +401,15 @@ For Gemini API CLI, `docker-compose.yml` and
 `${GEMINI_API_HOME:-$HOME/.config/gemini-api}` on
 `~/.config/gemini-api` to persist its configuration.
 
+For Claude Code, both Compose files bind-mount
+`${CLAUDE_HOME:-$HOME/.claude}` on `~/.claude` and set
+`CLAUDE_CONFIG_DIR` to that mount point inside the container
+(`/home/user/.claude`, or `/home/devcontainer/.claude` in the Dev
+Container).  Claude Code then keeps `.claude.json` in that directory
+instead of the container user's home, so the file is shared with the
+host.  Copy an existing host `~/.claude.json` into `CLAUDE_HOME` to
+reuse it.
+
 ---
 
 ## Repository layout

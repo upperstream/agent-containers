@@ -19,6 +19,12 @@
 * Changed:
   * [Claude Code][]: Upgrade to version 2.1.334.  Applies to the root
     multi-stage image and the standalone `claude/` build.
+  * Set `CLAUDE_CONFIG_DIR` to the `CLAUDE_HOME` mount point in
+    `docker-compose.yml` and
+    `.devcontainer/docker-compose.devcontainer.yml`, so that
+    [Claude Code][] keeps `.claude.json` in the bind-mounted directory
+    shared with the host instead of the container user's home.
+    Document this in the root README's Persistence section.
   * [Antigravity CLI][]: Pin to version `1.5.22` by default using
     `ANTIGRAVITY_VERSION` (`latest`, empty, or a release tag),
     downloading the prebuilt Linux release tarball from GitHub

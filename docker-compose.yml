@@ -30,6 +30,9 @@ services:
       - ${OPENWIKI_HOME:-$HOME/.openwiki}:/home/user/.openwiki:cached,Z
       - ${PI_HOME:-$HOME/.pi}:/home/user/.pi:cached,Z
       - .:/workspaces/agent-containers:cached,Z
+    environment:
+      # Keep .claude.json in the bind-mounted CLAUDE_HOME.
+      CLAUDE_CONFIG_DIR: /home/user/.claude
     entrypoint: /bin/sh -c
     command: "/bin/bash"
     tty: true
