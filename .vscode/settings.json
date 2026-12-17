@@ -51,6 +51,7 @@
       "passthrough",
       "passwordless",
       "podman",
+      "procps",
       "readlink",
       "runroot",
       "shellcheck",

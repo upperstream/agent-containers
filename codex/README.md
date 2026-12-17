@@ -31,6 +31,8 @@ docker build -t codex -f codex/Dockerfile codex
 | `ENVIRONMENT`              | `production` | `production` or `development` (adds development tools) |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings              |
 | `CODEX_RELEASE`            | `0.173.0`    | Pin release, e.g. `0.142.5` or `latest`                |
+| `CODEX_HOME`               | `/usr/local/codex` | Codex CLI path required by runtime copies        |
+| `CODEX_INSTALL_DIR`        | `/usr/local/bin` | Codex CLI executable directory                     |
 
 Examples:
 
@@ -56,9 +58,9 @@ docker run --rm -it \
   codex codex
 ```
 
-Authenticate via `OPENAI_API_KEY` or the CLI login flow.  The container
-user’s `~/.local/bin` is on `PATH`, so `codex` runs directly.  Config
-and session data often live under `~/.codex`.
+Authenticate via `OPENAI_API_KEY` or the CLI login flow.  The executable
+is linked at `/usr/local/bin/codex`, which is on `PATH`.  Configuration
+and session data live separately under `~/.codex`.
 
 ---
 
@@ -66,24 +68,16 @@ and session data often live under `~/.codex`.
 
 | Path                          | Description                 |
 |-------------------------------|-----------------------------|
-| `/home/user/.codex`           | Codex installation and data |
-| `/home/user/.local/bin/codex` | Symlink to the Codex CLI    |
+| `/usr/local/codex`            | Codex installation          |
+| `/usr/local/bin/codex`        | Symlink to the Codex CLI     |
+| `/home/user/.codex`           | Configuration and data      |
 | `/workspaces`                 | Default working directory   |
 
 ### Persistence
 
-The Codex installation is in `/home/user/.codex` in the container,
-which often also holds configuration and session data.  Copy its
-initial contents out of the image before mounting; an empty bind mount
-hides installed files and breaks the Codex symlink.
-
-```bash
-docker create --name codex-extract codex
-docker cp codex-extract:/home/user/.codex ./.codex
-docker rm codex-extract
-```
-
-Then mount the extracted directory when starting Codex:
+Mount a state directory at `/home/user/.codex` when starting Codex.
+The installation remains in `/usr/local/codex`, so an empty state
+directory does not hide installed files or break the Codex symlink.
 
 ```bash
 docker run --rm -it \

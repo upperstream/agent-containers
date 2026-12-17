@@ -104,10 +104,11 @@ usable password.
 Optional build arg `NANO_CLASSIC_KEYBINDINGS=yes` writes classic nano
 keybindings into the container user's `~/.nanorc`.
 
-Codex images install `bubblewrap`, `ca-certificates`, and `curl`.  The
-Codex executable is linked at `~/.local/bin/codex`, and the final image
-adds that directory to its image-wide `PATH`.  It can therefore be run
-directly as `codex` (substitute `user` if you set `CONTAINER_USER`).
+Codex images install `bubblewrap`, `ca-certificates`, `curl`, and
+`procps`.  The Codex installation lives in `/usr/local/codex`, with
+the executable linked at `/usr/local/bin/codex`.  Configuration and
+session data remain separate in the container user's `~/.codex`, so
+mounting that directory does not hide the executable.
 
 ---
 
@@ -198,6 +199,8 @@ defaults/comments):
 | `CLAUDE_VERSION`           | `2.1.334`; Claude Code version installed (or `latest`/`stable`) |
 | `CLINE_RELEASE`            | `3.0.76` (`nightly` or a version)                               |
 | `CODEX_RELEASE`            | `0.173.0` (`latest` or a version)                               |
+| `CODEX_HOME`               | `/usr/local/codex`; Codex CLI path required by runtime copies   |
+| `CODEX_INSTALL_DIR`        | `/usr/local/bin`; Codex CLI executable directory                |
 | `COPILOT_VERSION`          | `1.0.91` (`latest` or a version)                                |
 | `CRUSH_VERSION`            | `v0.96.1` (release tag or `nightly`)                            |
 | `DROID_VERSION`            | `0.209.0` (version of the `droid` npm package, or `latest`)     |

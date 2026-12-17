@@ -1,30 +1,32 @@
-ARG CONTAINER_USER=user             # 'user'
-ARG ENVIRONMENT=production          # 'development' or 'production'
+ARG CONTAINER_USER=user                 # 'user'
+ARG ENVIRONMENT=production              # 'development' or 'production'
 ARG AIDER_VERSION=0.86.2
-ARG NANO_CLASSIC_KEYBINDINGS        # 'yes', default to 'no'
+ARG NANO_CLASSIC_KEYBINDINGS            # 'yes', default to 'no'
 ARG NODE_VERSION=v26.13.1
 ARG NPM_VERSION=
-ARG ANTIGRAVITY_VERSION=1.5.22      # 'latest' or '1.5.22'
-ARG CLAUDE_VERSION=2.1.334          # 'latest', 'stable', or a version
-ARG CLINE_RELEASE=3.0.76            # 'nightly' or '3.0.76'
-ARG CODEX_RELEASE=0.173.0           # 'latest' or '0.142.5'
-ARG COPILOT_VERSION=1.0.91          # 'latest', 'prerelease', or 'v0.0.369'
-ARG CRUSH_VERSION=v0.96.1           # 'nightly' or 'v0.89.0'
-ARG DROID_VERSION=0.209.0           # 'latest' or '0.209.0'
+ARG ANTIGRAVITY_VERSION=1.5.22          # 'latest' or '1.5.22'
+ARG CLAUDE_VERSION=2.1.334              # 'latest', 'stable', or a version
+ARG CLINE_RELEASE=3.0.76                # 'nightly' or '3.0.76'
+ARG CODEX_HOME=/usr/local/codex         # Codex CLI install location
+ARG CODEX_INSTALL_DIR=/usr/local/bin    # Codex executable location
+ARG CODEX_RELEASE=0.173.0               # 'latest' or '0.142.5'
+ARG COPILOT_VERSION=1.0.91              # 'latest', 'prerelease', or 'v0.0.369'
+ARG CRUSH_VERSION=v0.96.1               # 'nightly' or 'v0.89.0'
+ARG DROID_VERSION=0.209.0               # 'latest' or '0.209.0'
 ARG GEMINI_API_VERSION=v0.5.0
-ARG GEMINI_RELEASE=0.55.1           # 'latest', 'preview', 'nightly', or '0.55.1'
+ARG GEMINI_RELEASE=0.55.1               # 'latest', 'preview', 'nightly', or '0.55.1'
 ARG GROK_CHANNEL
-ARG GROK_VERSION=1.0.5              # '1.0.5'
-ARG HERMES_VERSION=v2026.9.24       # branch (main) or tag (v2026.9.24)
-ARG HERDR_VERSION=0.8.2             # '0.8.2'
-ARG KILO_VERSION=7.8.1              # '7.8.1'
+ARG GROK_VERSION=1.0.5                  # '1.0.5'
+ARG HERMES_VERSION=v2026.9.24           # branch (main) or tag (v2026.9.24)
+ARG HERDR_VERSION=0.8.2                 # '0.8.2'
+ARG KILO_VERSION=7.8.1                  # '7.8.1'
 ARG KIRO_CHANNEL
-ARG KIRO_FORCE                      # '--force', defaults to unset
-ARG OPENCLAW_VERSION=2026.7.35      # 'latest' or '2026.7.35'
-ARG OPENCODE_VERSION=1.18.34        # '1.18.34'
-ARG OPENWIKI_VERSION=0.6.1          # 'latest' or '0.6.1'
-ARG PI_VERSION=1.0.0                # 'latest' or '1.0.0'
-ARG PROVIDER=all                    # 'pi' or 'all'
+ARG KIRO_FORCE                          # '--force', defaults to unset
+ARG OPENCLAW_VERSION=2026.7.35          # 'latest' or '2026.7.35'
+ARG OPENCODE_VERSION=1.18.34            # '1.18.34'
+ARG OPENWIKI_VERSION=0.6.1              # 'latest' or '0.6.1'
+ARG PI_VERSION=1.0.0                    # 'latest' or '1.0.0'
+ARG PROVIDER=all                        # 'pi' or 'all'
 
 FROM debian:trixie-slim AS builder_base
 RUN apt-get update && \
@@ -141,7 +143,9 @@ RUN ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/cline/bin/cline" /us
     ln -s /usr/local/"node-${NODE_VERSION}"/bin/* /usr/local/bin/
 
 FROM builder_base AS codex_builder
-ARG CODEX_RELEASE   # global default
+ARG CODEX_RELEASE       # derived from global default
+ARG CODEX_HOME          # derived from global default
+ARG CODEX_INSTALL_DIR   # derived from global default
 
 RUN echo "CODEX_RELEASE=\"$CODEX_RELEASE\""
 RUN curl -fsSL https://chatgpt.com/codex/install.sh > codex_installer.sh
@@ -422,7 +426,7 @@ COPY --link --from=claude_builder /usr/local/bin/claude /usr/local/bin/claude
 
 COPY --link --from=cline_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/cline" "/usr/local/node-${NODE_VERSION}/lib/node_modules/cline"
 
-COPY --link --from=codex_builder /root/.codex "/home/${CONTAINER_USER}/.codex"
+COPY --from=codex_builder /usr/local/codex /usr/local/codex
 
 COPY --link --from=copilot_builder /usr/local/bin/copilot /usr/local/bin/copilot
 
@@ -471,11 +475,7 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
     ln -s "/home/${CONTAINER_USER}/.local/share/uv/tools/aider-chat/bin/aider" /usr/local/bin/aider && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/cline/bin/cline" /usr/local/bin/cline && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/droid/bin/droid" /usr/local/bin/droid && \
-    (cd "/home/${CONTAINER_USER}/.codex/packages/standalone" && \
-        ln -s $(readlink current | sed 's!/root/.codex/packages/standalone/!!' && rm current) current) && \
-    (cd $(echo "/home/${CONTAINER_USER}"/.codex/tmp/arg0/* | head -n1) && \
-        for f in *; do echo ">>>> $f <<<<"; ln -sf "$(printf "../../../%s" "$(readlink "$f" | sed 's!/root/.codex/!!' && rm "$f")")" "$f"; done) && \
-    ln -sf "/home/${CONTAINER_USER}/.codex/packages/standalone/current/bin/codex" "/home/${CONTAINER_USER}/.local/bin/" && \
+    ln -s /usr/local/codex/packages/standalone/current/bin/codex /usr/local/bin/codex && \
     ln -s "$(echo /home/${CONTAINER_USER}/.local/share/cursor-agent/versions/*-*/cursor-agent)" /usr/local/bin/cursor-agent && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/@google/gemini-cli/bundle/gemini.js" /usr/local/bin/gemini && \
     mkdir -p "/home/${CONTAINER_USER}/.grok/" && \
@@ -495,7 +495,7 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/openwiki/dist/cli/cli.js" /usr/local/bin/openwiki && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent/dist/cli.js" /usr/local/bin/pi && \
     apt-get update && \
-    apt-get install -y --no-install-recommends bubblewrap ca-certificates curl ffmpeg git ripgrep && \
+    apt-get install -y --no-install-recommends bubblewrap ca-certificates curl ffmpeg git procps ripgrep && \
     apt-get clean && \
     printf 'PATH=$PATH:%s\n' "/usr/local/node-${NODE_VERSION}/bin" >> "/home/${CONTAINER_USER}/.bashrc"
 

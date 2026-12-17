@@ -17,6 +17,11 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Codex CLI][]: Install in `/usr/local/codex` and link the executable
+    at `/usr/local/bin/codex`, keeping the installation separate from
+    bind-mounted configuration and session data.  Add `procps` to the
+    runtime packages.  Applies to the root multi-stage `all` image and
+    the standalone `codex/` build.
   * [Codex CLI][]: Upgrade to version 0.173.0.  Applies to the root
     multi-stage image and the standalone `codex/` build.
   * [Claude Code][]: Upgrade to version 2.1.334.  Applies to the root
