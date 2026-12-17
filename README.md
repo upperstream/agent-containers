@@ -197,7 +197,7 @@ defaults/comments):
 | `ANTIGRAVITY_VERSION`      | `1.5.22` (`latest` or a version)                                |
 | `CLAUDE_VERSION`           | `2.1.334`; Claude Code version installed (or `latest`/`stable`) |
 | `CLINE_RELEASE`            | `3.0.76` (`nightly` or a version)                               |
-| `CODEX_RELEASE`            | `0.157.1` (`latest` or a version)                               |
+| `CODEX_RELEASE`            | `0.173.0` (`latest` or a version)                               |
 | `COPILOT_VERSION`          | `1.0.91` (`latest` or a version)                                |
 | `CRUSH_VERSION`            | `v0.96.1` (release tag or `nightly`)                            |
 | `DROID_VERSION`            | `0.209.0` (version of the `droid` npm package, or `latest`)     |

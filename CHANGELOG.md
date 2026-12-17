@@ -17,6 +17,8 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Codex CLI][]: Upgrade to version 0.173.0.  Applies to the root
+    multi-stage image and the standalone `codex/` build.
   * [Claude Code][]: Upgrade to version 2.1.334.  Applies to the root
     multi-stage image and the standalone `claude/` build.
   * [Cline][]: Upgrade to version 3.0.76.  Applies to the root
