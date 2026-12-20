@@ -17,6 +17,24 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * Set four-space indentation for Dockerfiles in `.editorconfig`.
+  * [Hermes Agent][]: Upgrade to version v0.23.6 and run the official
+    installer as the container user.  Keep the installation under
+    `~/.local/hermes-agent`, selected by `HERMES_INSTALL_DIR`, with
+    launchers in `~/.local/bin` and UV runtime files under
+    `~/.local/share/uv`.  Applies to the root multi-stage `all` image
+    and the standalone `hermes/` build.
+    Document the home-based layout and the effect of persistent mounts
+    on installation updates.  Clarify that the root Dockerfile has no
+    Hermes-only runtime stage.
+    Users with an existing `HERMES_HOME` directory from a previous
+    version must copy the `installs/` and `tools/` directories from
+    this image's new `HERMES_HOME` into their current `HERMES_HOME`
+    to use the new version in place.  Back up the existing home first.
+  * Install `bubblewrap`, `ca-certificates`, `curl`, `libatomic1`, and
+    `procps` in the shared runtime base of the root Dockerfile and the
+    standalone `hermes/` build.  Keep the Debian `ffmpeg` package in
+    the Hermes builder rather than the final runtime image.
   * [Codex CLI][]: Install in `/usr/local/codex` and link the executable
     at `/usr/local/bin/codex`, keeping the installation separate from
     bind-mounted configuration and session data.  Add `procps` to the

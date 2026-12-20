@@ -3,9 +3,11 @@
 Debian-based image with [Hermes
 Agent](https://hermes-agent.nousresearch.com/) (Nous Research's terminal
 AI agent) preinstalled, plus common editor and search tools (`git`,
-`ripgrep`, `fd`, `vim`, `nano`, etc.).  The image also includes Node.js
-and `ffmpeg`, which are used by Hermes and its optional tool
-integrations.
+`ripgrep`, `fd`, `vim`, `nano`, etc.).  Runtime packages also include
+`bubblewrap`, `ca-certificates`, `curl`, `libatomic1`, and `procps`.
+The Debian `ffmpeg` package is installed only in the builder; optional
+tool runtimes are managed by the Hermes installer rather than copied
+from the builder's system packages.
 
 The default container user is `user` (override at build time with
 `CONTAINER_USER`).  Working directory is `/workspaces`.
@@ -33,7 +35,8 @@ docker build -t hermes -f hermes/Dockerfile hermes
 | `CONTAINER_USER`           | `user`       | Non-root user created in the image                 |
 | `ENVIRONMENT`              | `production` | `production` or `development` (adds `doas` tools)  |
 | `NANO_CLASSIC_KEYBINDINGS` | *(unset)*    | Set to `yes` for classic nano keybindings          |
-| `HERMES_VERSION`           | `v2026.9.24` | Hermes version tag (or Git branch name) to install |
+| `HERMES_VERSION`           | `v0.23.6`    | Hermes version tag (or Git branch name) to install |
+| `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent` | Installation path |
 
 Examples:
 
@@ -46,8 +49,15 @@ docker build -t hermes:custom --build-arg CONTAINER_USER=developer .
 ```
 
 The Dockerfile runs the official installer with
-`--skip-setup --skip-browser --non-interactive`.  Configure providers
-and authenticate when running the container, not during the build.
+`--skip-setup --skip-browser --non-interactive` as `CONTAINER_USER`,
+not root.  The final image keeps `~/.local/hermes-agent`, `~/.hermes`,
+the `hermes*` launchers from `~/.local/bin`, and `~/.local/share/uv`.
+The launchers are on `PATH`.  Browser installation is skipped.
+Configure providers and authenticate when running the container, not
+during the build.
+
+Set `NANO_CLASSIC_KEYBINDINGS=yes` to write classic nano keybindings
+to the container user's `~/.nanorc`.
 
 See the root [README](../README.md#development-image-privileges) for
 development-image privilege setup.
@@ -98,7 +108,11 @@ runs as its default user, this is `/home/user/.hermes`; set
 | Sessions       | `state.db`, `sessions/`                                          | Session history, FTS index, gateway records  |
 | User content   | `skills/`, `skins/`, `desktop-plugins/`, `tui-widgets/`, `pets/` | Extensions, themes, widgets, and mascots     |
 | Diagnostics    | `logs/`                                                          | Gateway and error logs                       |
-| Source         | `hermes-agent/`                                                  | Source checkout when installed in home       |
+| Installation   | `installs/`, `tools/`                                            | Installer-managed records and tool runtimes  |
+
+This image keeps the installed checkout at `~/.local/hermes-agent`,
+outside the mutable data home.  Setting `HERMES_HOME` changes the data
+location; it does not relocate the checkout or its launcher.
 
 `state.db` is the canonical SQLite session store.  Gateway routing
 indexes, request dumps, and JSONL transcripts may also be written below
@@ -118,7 +132,8 @@ and user-installed skills are lost on container exit.
 ### Recommended: extract and mount the Hermes home
 
 Before the first run with a bind mount, extract the preinstalled Hermes
-home directory from the image into a host directory:
+home directory from the image into a host directory.  An empty or
+partial mount hides installer-managed runtime files:
 
 ```bash
 mkdir -p "$HOME/.hermes-docker"
@@ -155,16 +170,23 @@ docker run --rm -it \
 ```
 
 The named volume is initialised on first use and persists state across
-containers.  Updating system-installed Hermes code requires rebuilding
-the image and recreating the container.
+containers, including installer-managed runtime files.  Rebuilding the
+image and recreating the container does not refresh an existing volume
+or bind-mounted home.  To use the new version in place with a
+`HERMES_HOME` from a previous version, back up the existing home and
+copy `installs/` and `tools/` from the new image's `HERMES_HOME` into
+it.  Extract the new home into a separate directory using the commands
+above, rather than replacing existing configuration or session data.
 
 ### Alternative: mount selected state paths
 
-Keep the image-owned installation and persist selected state paths:
+Keep the image-owned installation and persist selected state paths.
+Use an existing Hermes home at `$HOME/.hermes-docker` with `.env`,
+`config.yaml`, and `state.db` already initialised.  Missing file sources
+passed with `-v` become directories and break these mounts:
 
 ```bash
 mkdir -p "$HOME/.hermes-docker"/{profiles,sessions,skills,logs}
-touch "$HOME/.hermes-docker/.env" "$HOME/.hermes-docker/config.yaml"
 
 docker run --rm -it \
   -v "$HOME/.hermes-docker/.env:/home/user/.hermes/.env" \
@@ -213,23 +235,26 @@ the container.  For reliable resume behaviour across runs:
 
 ## Image layout (reference)
 
-| Path                          | Description                                     |
-|-------------------------------|-------------------------------------------------|
-| `/usr/local/bin/hermes`       | Hermes command installed by the official script |
-| `/usr/local/lib/hermes-agent` | System Hermes installation and runtime code     |
-| `/home/user/.hermes`          | Default runtime data directory                  |
-| `/workspaces`                 | Default working directory                       |
+| Path                             | Description                                   |
+|----------------------------------|-----------------------------------------------|
+| `/home/user/.local/bin/hermes`   | Hermes launcher, included on `PATH`           |
+| `/home/user/.local/hermes-agent` | Installed source and runtime code             |
+| `/home/user/.hermes`             | Data home and installer-managed runtime files |
+| `/home/user/.local/share/uv`     | UV runtime files copied from the builder      |
+| `/workspaces`                    | Default working directory                     |
+
+Replace `user` with the selected `CONTAINER_USER` for custom builds.
 
 ---
 
 ## Related
 
-The monorepo root `Dockerfile` can also build a Hermes-only image via
-the multi-stage target `PROVIDER=hermes`:
+The root `Dockerfile` includes Hermes in its `PROVIDER=all` image:
 
 ```bash
-docker build -t agents:hermes --build-arg PROVIDER=hermes .
+docker build -t agents:all --build-arg PROVIDER=all .
 ```
 
-This directory is a standalone Dockerfile so you can build and document
-Hermes without the multi-agent graph.
+There is no root `hermes` runtime stage, so `PROVIDER=hermes` is not
+supported.  Use this directory's standalone Dockerfile for a Hermes-only
+image.

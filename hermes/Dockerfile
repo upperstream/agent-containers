@@ -1,18 +1,20 @@
-ARG CONTAINER_USER=user         # 'user'
-ARG ENVIRONMENT=production      # 'development' or 'production'
-ARG HERMES_VERSION=v2026.9.24   # branch (main) or tag (v2026.9.24)
-ARG NANO_CLASSIC_KEYBINDINGS    # 'yes', default to 'no'
+ARG CONTAINER_USER=user                                                 # 'user'
+ARG ENVIRONMENT=production                                              # 'development' or 'production'
+ARG HERMES_VERSION=v0.23.6                                              # branch (main) or tag (v0.23.6)
+ARG HERMES_INSTALL_DIR="/home/${CONTAINER_USER}/.local/hermes-agent"    # Hermes install directory
+ARG NANO_CLASSIC_KEYBINDINGS                                            # 'yes', default to 'no'
 
 FROM debian:trixie-slim AS builder_base
 RUN apt-get update && \
-    apt-get install -y ca-certificates curl
+    apt-get install -y --no-install-recommends ca-certificates curl libatomic1
 
 FROM debian:trixie-slim AS container_base
 ARG CONTAINER_USER              # global default
 ARG NANO_CLASSIC_KEYBINDINGS    # global default
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends emacs-nox fd-find git mg micro nano ripgrep vim-nox && \
+    apt-get install -y --no-install-recommends bubblewrap ca-certificates \
+      curl emacs-nox fd-find git libatomic1 mg micro nano procps ripgrep vim-nox && \
     apt-get clean && \
     useradd -m "${CONTAINER_USER}" && \
     sed -i 's/^\(    xterm-color|\*-256color\))/\1|\*-ghostty)/' "/home/${CONTAINER_USER}/.bashrc"
@@ -28,32 +30,32 @@ EOF
 EOT
 
 FROM builder_base AS hermes_builder
-ARG HERMES_VERSION	# global default
+ARG CONTAINER_USER      # derived from global default
+ARG HERMES_INSTALL_DIR  # derived from global default
+ARG HERMES_VERSION      # derived from global default
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    build-essential ca-certificates curl ffmpeg git ripgrep xz-utils
-RUN git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git /usr/local/lib/hermes-agent
-RUN sed 's!npm install!env PYTHON="${PYTHON_PATH:-$(command -v python)}" npm install!' /usr/local/lib/hermes-agent/scripts/install.sh > hermes_installer.sh
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-RUN bash hermes_installer.sh --skip-setup --skip-browser --non-interactive ${HERMES_VERSION:+--commit "$(git -C /usr/local/lib/hermes-agent rev-parse --short "${HERMES_VERSION}"^{commit})"} --force-commit
+    build-essential ca-certificates curl ffmpeg git libatomic1 ripgrep xz-utils && \
+    useradd -m "${CONTAINER_USER}"
+
+USER "${CONTAINER_USER}"
+
+RUN mkdir -p "${HERMES_INSTALL_DIR%/*}" && \
+    cd "${HERMES_INSTALL_DIR%/*}" && \
+    git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git "${HERMES_INSTALL_DIR}"
+RUN bash "${HERMES_INSTALL_DIR}/scripts/install.sh" --skip-setup --skip-browser --non-interactive ${HERMES_VERSION:+--commit "$(git -C "${HERMES_INSTALL_DIR}" rev-parse --short "${HERMES_VERSION}"^{commit})"}
 
 FROM container_base AS production
-ARG CONTAINER_USER  # global default
+ARG CONTAINER_USER      # global default
+ARG HERMES_INSTALL_DIR  # derived from global default
 
-COPY --link --from=hermes_builder /usr/local/lib/hermes-agent /usr/local/lib/hermes-agent
-COPY --link --from=hermes_builder /usr/local/bin/hermes* /usr/local/bin/
-COPY --link --from=hermes_builder /usr/local/share/uv /usr/local/share/uv
-COPY --link --from=hermes_builder /root/.cua-driver "/home/${CONTAINER_USER}/.cua-driver"
-COPY --link --from=hermes_builder /root/.hermes "/home/${CONTAINER_USER}/.hermes"
-COPY --link --from=hermes_builder /root/.local "/home/${CONTAINER_USER}/.local"
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates curl ffmpeg git ripgrep && \
-    apt-get clean && \
-    mkdir -p "/home/${CONTAINER_USER}/.local/bin" && \
-    (cd "/home/${CONTAINER_USER}/.local/bin" && ln -sf ../../.cua-driver/packages/current/cua-driver) && \
-    (cd "/home/${CONTAINER_USER}/.hermes/node/bin" && ln -s node npm npx /usr/local/bin/) && \
-    chown -R "${CONTAINER_USER}:$(id -g ${CONTAINER_USER})" "/home/${CONTAINER_USER}"
+COPY --link --from=hermes_builder "${HERMES_INSTALL_DIR}" "${HERMES_INSTALL_DIR}"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.hermes" "/home/${CONTAINER_USER}/.hermes"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/bin/hermes*" "/home/${CONTAINER_USER}/.local/bin/"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/share/uv" "/home/${CONTAINER_USER}/.local/share/uv"
+
+RUN chown -R "${CONTAINER_USER}:$(id -g ${CONTAINER_USER})" "/home/${CONTAINER_USER}"
 
 FROM production AS development
 ARG CONTAINER_USER              # global default
@@ -70,6 +72,7 @@ FROM "${ENVIRONMENT}"
 ARG CONTAINER_USER              # global default
 ENV EDITOR="${EDITOR}"
 ENV GIT_EDITOR="${GIT_EDITOR}"
+ENV PATH="/home/${CONTAINER_USER}/.local/bin:${PATH}"
 ENV TERM="${TERM}"
 
 USER "${CONTAINER_USER}"

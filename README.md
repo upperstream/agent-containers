@@ -71,7 +71,7 @@ does not switch the engine executable automatically.
 | Gemini CLI         | [`gemini/`](gemini/)                 | `gemini`        | `gemini`          | [README](gemini/README.md)         |
 | Grok Build         | [`grok/`](grok/)                     | `grok`          | `grok`            | [README](grok/README.md)           |
 | Herdr              | [`herdr/`](herdr/)                   | `herdr`         | `herdr`           | [README](herdr/README.md)          |
-| Hermes Agent       | [`hermes/`](hermes/)                 | `hermes`        | `hermes`          | [README](hermes/README.md)         |
+| Hermes Agent       | [`hermes/`](hermes/)                 | `all` only      | `hermes`          | [README](hermes/README.md)         |
 | Kilo               | [`kilo/`](kilo/)                     | `kilo`          | `kilo`            | [README](kilo/README.md)           |
 | Kiro CLI           | [`kiro/`](kiro/)                     | `kiro`          | `kiro-cli`        | [README](kiro/README.md)           |
 | OpenClaw           | [`openclaw/`](openclaw/)             | `openclaw`      | `openclaw`        | [README](openclaw/README.md)       |
@@ -103,6 +103,10 @@ usable password.
 
 Optional build arg `NANO_CLASSIC_KEYBINDINGS=yes` writes classic nano
 keybindings into the container user's `~/.nanorc`.
+
+The root image and standalone Hermes image install `bubblewrap`,
+`ca-certificates`, `curl`, `libatomic1`, and `procps` in their shared
+runtime base.
 
 Codex images install `bubblewrap`, `ca-certificates`, `curl`, and
 `procps`.  The Codex installation lives in `/usr/local/codex`, with
@@ -165,6 +169,10 @@ PROVIDER stage  →  production (chown home)
 | `all` (default)                             | All agents from the `all` stage on one image                   |
 | Stage name from the [agents table](#agents) | Single-agent intermediate stage (e.g. `claude`, `pi`, `droid`) |
 
+Hermes is available through `PROVIDER=all` only; the root Dockerfile has
+no `hermes` runtime stage.  Use the [standalone build](hermes/README.md)
+for a Hermes-only image.
+
 ```bash
 # Everything (large image)
 docker build -t agents:all .
@@ -208,7 +216,8 @@ defaults/comments):
 | `GEMINI_RELEASE`           | `0.55.1` (`latest`, `preview`, or `nightly`)                    |
 | `GROK_CHANNEL`             | unset                                                           |
 | `GROK_VERSION`             | `1.0.5`                                                         |
-| `HERMES_VERSION`           | `v2026.9.24` (Specific Hermes git tag to install)               |
+| `HERMES_VERSION`           | `v0.23.6` (Hermes git tag or branch; `PROVIDER=all` only)       |
+| `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent`                   |
 | `HERDR_VERSION`            | `0.8.2`                                                         |
 | `KILO_VERSION`             | `7.8.1`                                                         |
 | `KIRO_CHANNEL`             | unset                                                           |
@@ -236,7 +245,10 @@ and adds symlinks for Node-based CLIs and tools that live under home:
 `hermes`, `kilo`, `kiro-cli`, `openclaw`, `opencode`, `openwiki`, `pi`,
 plus Node/npm on `PATH`.
 
-It also appends `$HOME/.local/bin` to the container user's `.bashrc`.
+The final image includes `$HOME/.local/bin` on `PATH`, including the
+Hermes launchers.  Hermes is installed as the container user, with its
+source and runtime code under `~/.local/hermes-agent` and UV runtime
+files under `~/.local/share/uv`.
 
 Aider is installed with [uv](https://docs.astral.sh/uv/)
 (`uv tool install --force --python python3.12 --with pip aider-chat@${AIDER_VERSION}`).
@@ -397,7 +409,18 @@ defaults to `/workspaces`) so resumes work
 across runs.
 
 Detailed mount recipes for tools that install into a home directory
-(especially Grok and Kilo) are in those agents' READMEs.
+(especially Grok, Hermes, and Kilo) are in those agents' READMEs.
+
+For Hermes, the installed checkout is under `~/.local/hermes-agent`,
+outside the data home.  Seed a full-home bind mount from the image
+before use; it also supplies installer-managed runtime files.
+When reusing a `HERMES_HOME` from a previous version, back it up and
+copy `installs/` and `tools/` from the new image's home into it to use
+the new version in place.
+See the [Hermes persistence guide][hermes-persistence] for extraction
+and selected-state mount options.
+
+[hermes-persistence]: hermes/README.md#persistence-beyond-the-container
 
 For Gemini API CLI, `docker-compose.yml` and
 `.devcontainer/docker-compose.devcontainer.yml` bind-mount
@@ -425,7 +448,7 @@ reuse it.
 ├── AGENTS.md                       # Coding-agent guidance
 ├── .agents/                        # Instructions to the coding agents
 ├── .devcontainer/                  # Dev Container configuration
-│   ├── README.md                  # Docker, Podman, VS Code and CLI
+│   ├── README.md                   # Docker, Podman, VS Code and CLI
 │   ├── docker/
 │   │   └── devcontainer.json
 │   ├── podman/

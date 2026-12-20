@@ -17,7 +17,8 @@ ARG GEMINI_API_VERSION=v0.5.0
 ARG GEMINI_RELEASE=0.55.1               # 'latest', 'preview', 'nightly', or '0.55.1'
 ARG GROK_CHANNEL
 ARG GROK_VERSION=1.0.5                  # '1.0.5'
-ARG HERMES_VERSION=v2026.9.24           # branch (main) or tag (v2026.9.24)
+ARG HERMES_VERSION=v0.23.6                                              # branch (main) or tag (v0.23.6)
+ARG HERMES_INSTALL_DIR="/home/${CONTAINER_USER}/.local/hermes-agent"    # Hermes install directory
 ARG HERDR_VERSION=0.8.2                 # '0.8.2'
 ARG KILO_VERSION=7.8.1                  # '7.8.1'
 ARG KIRO_CHANNEL
@@ -61,7 +62,8 @@ ARG CONTAINER_USER              # global default
 ARG NANO_CLASSIC_KEYBINDINGS    # global default
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends emacs-nox fd-find git libatomic1 mg micro nano ripgrep vim-nox && \
+    apt-get install -y --no-install-recommends bubblewrap ca-certificates \
+      curl emacs-nox fd-find git libatomic1 mg micro nano procps ripgrep vim-nox && \
     apt-get clean && \
     useradd -m "${CONTAINER_USER}" && \
     sed -i 's/^\(    xterm-color|\*-256color\))/\1|\*-ghostty)/' "/home/${CONTAINER_USER}/.bashrc"
@@ -162,9 +164,6 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.local/bin" && \
     (cd $(echo "/home/${CONTAINER_USER}"/.codex/tmp/arg0/* | head -n1) && \
         for f in *; do echo ">>>> $f <<<<"; ln -sf "$(printf "../../../%s" "$(readlink "$f" | sed 's!/root/.codex/!!' && rm "$f")")" "$f"; done) && \
     ln -sf "/home/${CONTAINER_USER}/.codex/packages/standalone/current/bin/codex" "/home/${CONTAINER_USER}/.local/bin/" && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends bubblewrap ca-certificates curl && \
-    apt-get clean && \
     chown -R "${CONTAINER_USER}:$(id -g ${CONTAINER_USER})" "/home/${CONTAINER_USER}"
 
 FROM builder_base AS copilot_builder
@@ -298,15 +297,21 @@ ARG CONTAINER_USER  # global default
 COPY --link --from=herdr_builder /root/.local/bin/herdr /usr/local/bin/herdr
 
 FROM builder_base AS hermes_builder
-ARG HERMES_VERSION	# global default
+ARG CONTAINER_USER      # derived from global default
+ARG HERMES_INSTALL_DIR  # derived from global default
+ARG HERMES_VERSION	# derived from global default
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        build-essential ca-certificates curl ffmpeg git ripgrep xz-utils
-RUN git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git /usr/local/lib/hermes-agent
-RUN sed 's!npm install!env PYTHON="${PYTHON_PATH:-$(command -v python)}" npm install!' /usr/local/lib/hermes-agent/scripts/install.sh > hermes_installer.sh
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-RUN bash hermes_installer.sh --skip-setup --skip-browser --non-interactive ${HERMES_VERSION:+--commit "$(git -C /usr/local/lib/hermes-agent rev-parse --short "${HERMES_VERSION}"^{commit})"} --force-commit
+    build-essential ca-certificates curl ffmpeg git libatomic1 ripgrep xz-utils && \
+    useradd -m "${CONTAINER_USER}"
+
+USER "${CONTAINER_USER}"
+
+RUN mkdir -p "${HERMES_INSTALL_DIR%/*}" && \
+    cd "${HERMES_INSTALL_DIR%/*}" && \
+    git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git "${HERMES_INSTALL_DIR}"
+RUN bash "${HERMES_INSTALL_DIR}/scripts/install.sh" --skip-setup --skip-browser --non-interactive ${HERMES_VERSION:+--commit "$(git -C "${HERMES_INSTALL_DIR}" rev-parse --short "${HERMES_VERSION}"^{commit})"}
 
 FROM builder_base AS kilo_builder
 ARG KILO_VERSION    # global default
@@ -412,6 +417,7 @@ RUN apt-get update && \
 
 FROM container_base AS all
 ARG CONTAINER_USER  # global default
+ARG HERMES_INSTALL_DIR  # derived from global default
 ARG NODE_VERSION    # global default
 
 RUN mkdir -p /usr/local/share/doc/crush /etc/bash_completion_d /usr/share/fish/vendor_completions.d /usr/share/zsh/site-functions /usr/local/share/man/man1
@@ -450,12 +456,10 @@ COPY --link --from=grok_builder /root/.grok "/home/${CONTAINER_USER}/.local/shar
 
 COPY --link --from=herdr_builder /root/.local/bin/herdr /usr/local/bin/herdr
 
-COPY --link --from=hermes_builder /usr/local/lib/hermes-agent /usr/local/lib/hermes-agent
-COPY --link --from=hermes_builder /usr/local/bin/hermes* /usr/local/bin/
-COPY --link --from=hermes_builder /usr/local/share/uv /usr/local/share/uv
-COPY --link --from=hermes_builder /root/.cua-driver "/home/${CONTAINER_USER}/.cua-driver"
-COPY --link --from=hermes_builder /root/.hermes "/home/${CONTAINER_USER}/.hermes"
-COPY --link --from=hermes_builder /root/.local "/home/${CONTAINER_USER}/.local"
+COPY --link --from=hermes_builder "${HERMES_INSTALL_DIR}" "${HERMES_INSTALL_DIR}"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.hermes" "/home/${CONTAINER_USER}/.hermes"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/bin/hermes*" "/home/${CONTAINER_USER}/.local/bin/"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/share/uv" "/home/${CONTAINER_USER}/.local/share/uv"
 
 COPY --link --from=kilo_builder /root/.kilo "/home/${CONTAINER_USER}/.kilo"
 
@@ -484,7 +488,6 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
     for f in bin completions docs downloads; do \
       ln -s "/home/${CONTAINER_USER}/.local/share/grok/$f" "/home/${CONTAINER_USER}/.grok/"; done && \
     ln -s "/home/${CONTAINER_USER}/.local/share/grok/bin/grok" /usr/local/bin/grok && \
-    (cd "/home/${CONTAINER_USER}/.local/bin" && ln -sf ../../.cua-driver/packages/current/cua-driver) && \
     ln -s "/home/${CONTAINER_USER}/.kilo/bin/kilo" /usr/local/bin/kilo && \
     mkdir -p "/home/${CONTAINER_USER}/.local/share" && \
     ln -s /mnt/kilo/share/kilo "/home/${CONTAINER_USER}/.local/share/" && \
@@ -494,9 +497,6 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/openclaw/openclaw.mjs" /usr/local/bin/openclaw && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/openwiki/dist/cli/cli.js" /usr/local/bin/openwiki && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent/dist/cli.js" /usr/local/bin/pi && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends bubblewrap ca-certificates curl ffmpeg git procps ripgrep && \
-    apt-get clean && \
     printf 'PATH=$PATH:%s\n' "/usr/local/node-${NODE_VERSION}/bin" >> "/home/${CONTAINER_USER}/.bashrc"
 
 FROM "${PROVIDER}" AS production
