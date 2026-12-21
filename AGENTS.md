@@ -193,7 +193,7 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
   mounting `/dev/null` over the `/home/user/...` paths inherited from
   the base Compose file.
 - The same overlay defines the `docker_builder` and `podman_builder`
-  sidecars.  Both are built on `alpine:3.24.1` from
+  sidecars.  Both are built on `alpine:3.25.1` from
   `.devcontainer/<builder>.Dockerfile`, run `privileged` with
   `cgroup: host` (Podman also gets `/dev/fuse`), and use
   `.devcontainer/builder_entrypoint.sh` as their entrypoint.  The

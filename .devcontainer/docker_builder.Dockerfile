@@ -1,4 +1,4 @@
-FROM alpine:3.24.1
+FROM alpine:3.25.1
 
 # docker-engine provides dockerd.  The agents service reaches this
 # daemon through a Unix socket shared only with agents.  The host

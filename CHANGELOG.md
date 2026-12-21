@@ -17,6 +17,8 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * Upgrade Alpine Linux for the Docker and Podman builder sidecars to
+    version 3.25.1.
   * Set four-space indentation for Dockerfiles in `.editorconfig`.
   * [Hermes Agent][]: Upgrade to version v0.23.6 and run the official
     installer as the container user.  Keep the installation under
