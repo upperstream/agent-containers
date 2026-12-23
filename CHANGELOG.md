@@ -17,6 +17,8 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [GitHub Copilot CLI][]: Upgrade to version 1.0.129.  Applies to the
+    root multi-stage image and the standalone `copilot/` build.
   * Upgrade Alpine Linux for the Docker and Podman builder sidecars to
     version 3.25.1.
   * Set four-space indentation for Dockerfiles in `.editorconfig`.

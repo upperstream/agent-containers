@@ -209,7 +209,7 @@ defaults/comments):
 | `CODEX_RELEASE`            | `0.173.0` (`latest` or a version)                               |
 | `CODEX_HOME`               | `/usr/local/codex`; Codex CLI path required by runtime copies   |
 | `CODEX_INSTALL_DIR`        | `/usr/local/bin`; Codex CLI executable directory                |
-| `COPILOT_VERSION`          | `1.0.91` (`latest` or a version)                                |
+| `COPILOT_VERSION`          | `1.0.129` (`latest` or a version)                               |
 | `CRUSH_VERSION`            | `v0.96.1` (release tag or `nightly`)                            |
 | `DROID_VERSION`            | `0.209.0` (version of the `droid` npm package, or `latest`)     |
 | `GEMINI_API_VERSION`       | `v0.5.0` (Gemini API CLI release tag; `PROVIDER=all` only)      |
