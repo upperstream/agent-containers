@@ -14,7 +14,7 @@ services:
       - ${CLINE_HOME:-$HOME/.cline}:/home/user/.cline:cached,Z
       - ${CODEX_HOME:-$HOME/.codex}:/home/user/.codex:cached,Z
       - ${COPILOT_HOME:-$HOME/.copilot}:/home/user/.copilot:cached,Z
-      - ${CRUSH_HOME:-$HOME/.crush}:/home/user/.crush:cached,Z
+      - ${CRUSH_GLOBAL_CONFIG:-$HOME/.config/crush}:/home/user/.config/crush:cached,Z
       - ${CURSOR_HOME:-$HOME/.cursor}:/home/user/.cursor:cached,Z
       - ${FACTORY_HOME:-$HOME/.factory}:/home/user/.factory:cached,Z
       - ${GEMINI_API_HOME:-$HOME/.config/gemini-api}:/home/user/.config/gemini-api:cached,Z

@@ -17,6 +17,8 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Crush][]: Upgrade to version v1.2.0.  Applies to the root
+    multi-stage image and the standalone `crush/` build.
   * [GitHub Copilot CLI][]: Upgrade to version 1.0.129.  Applies to the
     root multi-stage image and the standalone `copilot/` build.
   * Upgrade Alpine Linux for the Docker and Podman builder sidecars to
@@ -87,6 +89,12 @@
     `docker-compose.podman.yml` override, so `docker-compose.yml`
     works with Docker on Linux, macOS, and Windows again.  Podman users
     add the override with `-f`.
+  * [Crush][]: Fix the configuration bind mount in
+    `docker-compose.yml` and
+    `.devcontainer/docker-compose.devcontainer.yml`: mount
+    `${CRUSH_GLOBAL_CONFIG:-$HOME/.config/crush}` at `~/.config/crush`
+    instead of `${CRUSH_HOME:-$HOME/.crush}` at `~/.crush`, which is
+    not where Crush keeps its global configuration.
 
 ## [20261125][]
 
