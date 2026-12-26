@@ -31,7 +31,7 @@ docker build -t grok -f grok/Dockerfile grok
 | `CONTAINER_USER`           | `user`       | Non-root user created in the image                                       |
 | `ENVIRONMENT`              | `production` | `production` or `development` (adds `doas`/sudo tooling)                 |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                                |
-| `GROK_VERSION`             | `1.0.96`     | Pin a Grok CLI version for the installer                                 |
+| `GROK_VERSION`             | `1.0.116`    | Pin a Grok CLI version for the installer                                 |
 | `GROK_CHANNEL`             | (unset)      | Reserved for channel selection (passed through like the root Dockerfile) |
 
 Examples:
@@ -41,7 +41,7 @@ Examples:
 docker build -t grok:dev --build-arg ENVIRONMENT=development .
 
 # Pin a specific Grok version
-docker build -t grok:1.0.96 --build-arg GROK_VERSION=1.0.96 .
+docker build -t grok:1.0.116 --build-arg GROK_VERSION=1.0.116 .
 ```
 
 See the root [README](../README.md#development-image-privileges) for

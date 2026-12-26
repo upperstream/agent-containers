@@ -17,7 +17,7 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
-  * [Grok Build][]: Upgrade to version 1.0.96.  Applies to the root
+  * [Grok Build][]: Upgrade to version 1.0.116.  Applies to the root
     multi-stage image and the standalone `grok/` build.
   * [Crush][]: Upgrade to version v1.2.0.  Applies to the root
     multi-stage image and the standalone `crush/` build.

@@ -16,7 +16,7 @@ ARG DROID_VERSION=0.209.0               # 'latest' or '0.209.0'
 ARG GEMINI_API_VERSION=v0.5.0
 ARG GEMINI_RELEASE=0.55.1               # 'latest', 'preview', 'nightly', or '0.55.1'
 ARG GROK_CHANNEL
-ARG GROK_VERSION=1.0.96                 # '1.0.96'
+ARG GROK_VERSION=1.0.116                # '1.0.116'
 ARG HERMES_VERSION=v0.23.6                                              # branch (main) or tag (v0.23.6)
 ARG HERMES_INSTALL_DIR="/home/${CONTAINER_USER}/.local/hermes-agent"    # Hermes install directory
 ARG HERDR_VERSION=0.8.2                 # '0.8.2'
