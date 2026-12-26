@@ -2,7 +2,7 @@ ARG CONTAINER_USER=user         # 'user'
 ARG ENVIRONMENT=production      # 'development' or 'production'
 ARG NANO_CLASSIC_KEYBINDINGS    # 'yes', default to 'no'
 ARG GROK_CHANNEL
-ARG GROK_VERSION=1.0.5          # '1.0.5'
+ARG GROK_VERSION=1.0.96         # '1.0.96'
 
 FROM debian:trixie-slim AS builder_base
 RUN apt-get update && \

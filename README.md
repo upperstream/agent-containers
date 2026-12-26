@@ -215,7 +215,7 @@ defaults/comments):
 | `GEMINI_API_VERSION`       | `v0.5.0` (Gemini API CLI release tag; `PROVIDER=all` only)      |
 | `GEMINI_RELEASE`           | `0.55.1` (`latest`, `preview`, or `nightly`)                    |
 | `GROK_CHANNEL`             | unset                                                           |
-| `GROK_VERSION`             | `1.0.5`                                                         |
+| `GROK_VERSION`             | `1.0.96`                                                        |
 | `HERMES_VERSION`           | `v0.23.6` (Hermes git tag or branch; `PROVIDER=all` only)       |
 | `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent`                   |
 | `HERDR_VERSION`            | `0.8.2`                                                         |
