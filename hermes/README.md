@@ -49,12 +49,19 @@ docker build -t hermes:custom --build-arg CONTAINER_USER=developer .
 ```
 
 The Dockerfile runs the official installer with
-`--skip-setup --skip-browser --non-interactive` as `CONTAINER_USER`,
-not root.  The final image keeps `~/.local/hermes-agent`, `~/.hermes`,
-the `hermes*` launchers from `~/.local/bin`, and `~/.local/share/uv`.
-The launchers are on `PATH`.  Browser installation is skipped.
-Configure providers and authenticate when running the container, not
-during the build.
+`--skip-setup --skip-browser --skip-computer-use --non-interactive`
+as `CONTAINER_USER`, not root.  The final image keeps
+`~/.local/hermes-agent`, `~/.hermes`, the `hermes*` launchers from
+`~/.local/bin`, and `~/.local/share/uv`.  The launchers are on `PATH`.
+Browser and computer-use installation are skipped.  Configure providers
+and authenticate when running the container, not during the build.
+
+Both this build and the root multi-stage `all` image use
+`tools/relpath.sh` to rewrite absolute symlinks in `~/.hermes` as
+relative links and repair a copied UV runtime symlink.  The helper
+calculates paths lexically without requiring targets to exist or
+resolving symlinks.  The root build context must include
+`hermes/tools/relpath.sh`; the standalone context must include `tools/`.
 
 Set `NANO_CLASSIC_KEYBINDINGS=yes` to write classic nano keybindings
 to the container user's `~/.nanorc`.
@@ -107,6 +114,7 @@ runs as its default user, this is `/home/user/.hermes`; set
 | Authentication | `auth.json`                                                      | OAuth tokens and credential pools            |
 | Sessions       | `state.db`, `sessions/`                                          | Session history, FTS index, gateway records  |
 | User content   | `skills/`, `skins/`, `desktop-plugins/`, `tui-widgets/`, `pets/` | Extensions, themes, widgets, and mascots     |
+| Memory         | `memories/`                                                      | Persistent agent memory                      |
 | Diagnostics    | `logs/`                                                          | Gateway and error logs                       |
 | Installation   | `installs/`, `tools/`                                            | Installer-managed records and tool runtimes  |
 
@@ -129,7 +137,34 @@ home instead of assuming the default path.
 Without a volume, Hermes configuration, credentials, sessions, memory,
 and user-installed skills are lost on container exit.
 
-### Recommended: extract and mount the Hermes home
+### Compose default: mount selected state paths
+
+The root Compose file and the Dev Container overlay mount only
+`config.yaml`, `logs/`, `memories/`, `sessions/`, and `skills/` from
+the host directory `${HERMES_HOME:-$HOME/.hermes}`.  Their container
+destinations are under `/home/user/.hermes` and
+`/home/devcontainer/.hermes`, respectively.  The remaining home,
+including `installs/` and `tools/`, comes from the image and is not
+hidden by a full-home bind mount.
+
+Create or copy a valid `config.yaml` on the host before starting
+Compose.  The file must already exist as a regular file; a missing
+source may become a directory and prevent the container from starting.
+Create the four state directories too:
+
+```bash
+mkdir -p "${HERMES_HOME:-$HOME/.hermes}"/{logs,memories,sessions,skills}
+```
+
+Here, the host `HERMES_HOME` variable selects the mount source; it does
+not change Hermes' data-home path inside the container.  These default
+mounts do not persist `.env`, `auth.json`, `state.db`, or `profiles/`.
+Supply credentials at runtime or add appropriate mounts.  To resume
+conversations after recreating the container, persist `state.db` as
+well as `sessions/`.  See the additional selected-state example below
+or use a full-home mount for complete persistence.
+
+### Alternative: extract and mount the Hermes home
 
 Before the first run with a bind mount, extract the preinstalled Hermes
 home directory from the image into a host directory.  An empty or
@@ -178,7 +213,7 @@ copy `installs/` and `tools/` from the new image's `HERMES_HOME` into
 it.  Extract the new home into a separate directory using the commands
 above, rather than replacing existing configuration or session data.
 
-### Alternative: mount selected state paths
+### Additional selected-state mounts
 
 Keep the image-owned installation and persist selected state paths.
 Use an existing Hermes home at `$HOME/.hermes-docker` with `.env`,
@@ -200,8 +235,8 @@ docker run --rm -it \
   hermes hermes
 ```
 
-Add `auth.json`, `memory/`, `skins/`, `desktop-plugins/`, or other paths
-as needed.  Mounting the whole home is less error-prone and also
+Add `auth.json`, `memories/`, `skins/`, `desktop-plugins/`, or other
+paths as needed.  Mounting the whole home is less error-prone and also
 preserves newly added Hermes state directories.
 
 ### Notice: secrets and profiles

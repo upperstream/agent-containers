@@ -141,8 +141,12 @@ so keep scripts ShellCheck-clean and Markdown markdownlint-clean.
   build context must be the repository root.  If upstream changes the
   installer, the patch may stop applying.
 - Hermes is built by cloning the repository at `HERMES_VERSION` and
-  running its `scripts/install.sh` (with a `sed` tweak), not a web
-  bootstrap script.
+  running its `scripts/install.sh` as `CONTAINER_USER`, not a web
+  bootstrap script.  Setup, browser, and computer-use installation are
+  skipped.  Both Dockerfiles use `hermes/tools/relpath.sh` (relative to
+  the repository root) to rewrite absolute Hermes-home symlinks and
+  repair a copied UV runtime symlink.  Keep that helper in each build
+  context: `hermes/tools/` for the root and `tools/` for standalone.
 - The root `Dockerfile` has a `hermes_builder` stage but no `hermes`
   runtime stage; Hermes is only reachable there through `PROVIDER=all`.
 - `apt-get update` and `apt-get install` must stay in the same `RUN`
@@ -182,6 +186,13 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
   `$HOME/.<agent>` (for example `CLINE_HOME` to `$HOME/.cline`), but
   `GROK_HOME` falls back to `$HOME/grok_home`, and `KILO_HOME` to
   `$HOME/kilo`, which is mounted at `/mnt/kilo`.
+- Hermes mounts only `config.yaml`, `logs/`, `memories/`, `sessions/`,
+  and `skills/` from `${HERMES_HOME:-$HOME/.hermes}`, leaving installed
+  runtime files in the image.  The Dev Container overlay mounts these
+  under `/home/devcontainer/.hermes` and masks each inherited
+  `/home/user/.hermes` mount individually.  The host `config.yaml`
+  must be a regular file before startup.  Credentials, `state.db`, and
+  `profiles/` need additional mounts for persistence.
 - Podman-only settings live in `docker-compose.podman.yml`, layered
   last with `-f`: `userns_mode: keep-id` for `agents` and
   `x-podman.in_pod: false` (a pod would force one shared user

@@ -412,13 +412,16 @@ Detailed mount recipes for tools that install into a home directory
 (especially Grok, Hermes, and Kilo) are in those agents' READMEs.
 
 For Hermes, the installed checkout is under `~/.local/hermes-agent`,
-outside the data home.  Seed a full-home bind mount from the image
-before use; it also supplies installer-managed runtime files.
-When reusing a `HERMES_HOME` from a previous version, back it up and
-copy `installs/` and `tools/` from the new image's home into it to use
-the new version in place.
-See the [Hermes persistence guide][hermes-persistence] for extraction
-and selected-state mount options.
+outside the data home.  Both Compose files mount only `config.yaml`,
+`logs/`, `memories/`, `sessions/`, and `skills/` from
+`${HERMES_HOME:-$HOME/.hermes}` into the container user's `~/.hermes`.
+This leaves installer-managed files in the image.  The host
+`config.yaml` must exist as a regular file before starting Compose.
+Credentials, `state.db`, and named profiles are not persisted by these
+default mounts; add mounts if needed.  In particular, `sessions/` alone
+does not preserve the canonical session database.
+See the [Hermes persistence guide][hermes-persistence] for additional
+state mounts and full-home extraction and upgrade instructions.
 
 [hermes-persistence]: hermes/README.md#persistence-beyond-the-container
 

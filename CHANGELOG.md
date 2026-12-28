@@ -17,6 +17,15 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Hermes Agent][]: Skip computer-use installation alongside setup
+    and browser installation.  Applies to the root multi-stage `all`
+    image and the standalone `hermes/` build.
+  * [Hermes Agent][]: Mount only `config.yaml`, `logs/`, `memories/`,
+    `sessions/`, and `skills/` in the root and Dev Container Compose
+    files, leaving installer-managed runtime files in the image.
+    Mask the inherited Dev Container mounts individually.  Document
+    host file preparation and the extra mounts needed for credentials,
+    the canonical session database, and named profiles.
   * [Grok Build][]: Upgrade to version 1.0.116.  Applies to the root
     multi-stage image and the standalone `grok/` build.
   * [Crush][]: Upgrade to version v1.2.0.  Applies to the root
@@ -68,6 +77,10 @@
   * Shorten the root, agent, and Dev Container READMEs following a Gemma
     review, preserving commands, version pins, and safety guidance.
 * Fixed:
+  * [Hermes Agent][]: Convert absolute Hermes-home symlinks to relative
+    links and repair a copied UV runtime symlink with the new lexical
+    `hermes/tools/relpath.sh` helper.  Applies to the root multi-stage
+    `all` image and the standalone `hermes/` build.
   * Fix unknown short option handling in `build.sh`: report the option
     and exit with status 2 without building images.  Extend the
     self-test to check that rejection prevents builds, including for

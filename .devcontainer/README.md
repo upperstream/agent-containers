@@ -42,6 +42,16 @@ The overlay mounts agent state under `/home/devcontainer/` and masks
 the inherited `/home/user/` agent mounts with `/dev/null` to avoid
 conflicts.  Kilo retains its shared mount at `/mnt/kilo`.
 
+For Hermes, only `config.yaml`, `logs/`, `memories/`, `sessions/`,
+and `skills/` are mounted from `${HERMES_HOME:-$HOME/.hermes}` into
+`/home/devcontainer/.hermes`.  The inherited `/home/user/.hermes`
+mounts are masked individually.  This keeps installer-managed files
+from the image visible.  Prepare the host `config.yaml` as a regular
+file before opening the container; a missing source may become a
+directory.  Credentials, `state.db`, and named profiles are not
+persisted by default.  See the [Hermes persistence guide][hermes-state]
+for host-directory preparation and additional mounts.
+
 ## Choose a configuration
 
 - Docker: [`docker/devcontainer.json`](docker/devcontainer.json).
@@ -219,4 +229,5 @@ grants full control of their engines.
   or configuration file.
 
 [cli]: https://code.visualstudio.com/docs/devcontainers/devcontainer-cli
+[hermes-state]: ../hermes/README.md#persistence-beyond-the-container
 [privileges]: ../README.md#development-image-privileges

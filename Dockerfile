@@ -301,6 +301,8 @@ ARG CONTAINER_USER      # derived from global default
 ARG HERMES_INSTALL_DIR  # derived from global default
 ARG HERMES_VERSION	# derived from global default
 
+ADD ./hermes/tools/relpath.sh /tmp/relpath.sh
+
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     build-essential ca-certificates curl ffmpeg git libatomic1 ripgrep xz-utils && \
@@ -310,8 +312,12 @@ USER "${CONTAINER_USER}"
 
 RUN mkdir -p "${HERMES_INSTALL_DIR%/*}" && \
     cd "${HERMES_INSTALL_DIR%/*}" && \
-    git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git "${HERMES_INSTALL_DIR}"
-RUN bash "${HERMES_INSTALL_DIR}/scripts/install.sh" --skip-setup --skip-browser --non-interactive ${HERMES_VERSION:+--commit "$(git -C "${HERMES_INSTALL_DIR}" rev-parse --short "${HERMES_VERSION}"^{commit})"}
+    git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git "${HERMES_INSTALL_DIR}" && \
+    bash "${HERMES_INSTALL_DIR}/scripts/install.sh" --skip-setup --skip-browser --skip-computer-use --non-interactive ${HERMES_VERSION:+--commit \
+        "$(git -C "${HERMES_INSTALL_DIR}" rev-parse --short "${HERMES_VERSION}"^{commit})"} && \
+    for f in $(find "/home/${CONTAINER_USER}/.hermes" -type l); do \
+        printf "%s\t%s\n" $f $(readlink $f); \
+    done | awk -F'\t' '($2~/^\//) { base = $1; gsub(/\/[^/]*$/, "", base); link=$1; sub(/^.*\//, "", link); cmd = sprintf("cd \"%s\"; ln -sf $(/tmp/relpath.sh -b \"%s\" \"%s\") \"%s\"", base, base, $2, link); system(cmd); }'
 
 FROM builder_base AS kilo_builder
 ARG KILO_VERSION    # global default
@@ -473,6 +479,8 @@ COPY --link --from=openwiki_builder "/usr/local/node-${NODE_VERSION}/lib/node_mo
 
 COPY --link --from=pi_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent" "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent"
 
+ADD ./hermes/tools/relpath.sh /tmp/relpath.sh
+
 RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
       "/home/${CONTAINER_USER}/.local/bin" && \
     ln -s /usr/local/"node-${NODE_VERSION}"/bin/* /usr/local/bin/ && \
@@ -497,7 +505,11 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/openclaw/openclaw.mjs" /usr/local/bin/openclaw && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/openwiki/dist/cli/cli.js" /usr/local/bin/openwiki && \
     ln -s "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent/dist/cli.js" /usr/local/bin/pi && \
-    printf 'PATH=$PATH:%s\n' "/usr/local/node-${NODE_VERSION}/bin" >> "/home/${CONTAINER_USER}/.bashrc"
+    printf 'PATH=$PATH:%s\n' "/usr/local/node-${NODE_VERSION}/bin" >> "/home/${CONTAINER_USER}/.bashrc" && \
+    for f in $(find "/home/${CONTAINER_USER}/.local/share/uv" -type l); do \
+        printf "%s\t%s\n" $f $(readlink $f); \
+    done | awk -F'\t' '($2~/^\//) { base = $1; gsub(/\/[^/]*$/, "", base); link=$1; sub(/^.*\//, "", link); cmd = sprintf("cd \"%s\" && rm " link " && ln -sf $(/tmp/relpath.sh -b \"%s\" \"%s\") \"%s\"", base, base, $2, link); exit system(cmd); }' && \
+    rm /tmp/relpath.sh
 
 FROM "${PROVIDER}" AS production
 ARG CONTAINER_USER  # global default

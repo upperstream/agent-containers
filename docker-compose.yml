@@ -20,7 +20,11 @@ services:
       - ${GEMINI_API_HOME:-$HOME/.config/gemini-api}:/home/user/.config/gemini-api:cached,Z
       - ${GEMINI_HOME:-$HOME/.gemini}:/home/user/.gemini:cached,Z
       - ${GROK_HOME:-$HOME/grok_home}:/home/user/.grok:cached,Z
-      - ${HERMES_HOME:-$HOME/.hermes}:/home/user/.hermes:cached,Z
+      - ${HERMES_HOME:-$HOME/.hermes}/config.yaml:/home/user/.hermes/config.yaml:cached,Z
+      - ${HERMES_HOME:-$HOME/.hermes}/logs:/home/user/.hermes/logs:cached,Z
+      - ${HERMES_HOME:-$HOME/.hermes}/memories:/home/user/.hermes/memories:cached,Z
+      - ${HERMES_HOME:-$HOME/.hermes}/sessions:/home/user/.hermes/sessions:cached,Z
+      - ${HERMES_HOME:-$HOME/.hermes}/skills:/home/user/.hermes/skills:cached,Z
       - ${KILO_HOME:-$HOME/kilo}:/mnt/kilo:cached,Z
       - ${KIRO_HOME:-$HOME/.kiro}:/home/user/.kiro:cached,Z
       - ${OPENCLAW_HOME:-$HOME/.openclaw}:/home/user/.openclaw:cached,Z
