@@ -16,16 +16,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t hermes .
+docker build -t hermes -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t hermes -f hermes/Dockerfile hermes
+docker build -t hermes -f hermes/Dockerfile .
 ```
 
 ### Build arguments
@@ -38,14 +38,16 @@ docker build -t hermes -f hermes/Dockerfile hermes
 | `HERMES_VERSION`           | `v0.23.6`    | Hermes version tag (or Git branch name) to install |
 | `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent` | Installation path |
 
-Examples:
+Examples (from this directory):
 
 ```bash
 # Development image (extra packages and authenticated doas)
-docker build -t hermes:dev --build-arg ENVIRONMENT=development .
+docker build -t hermes:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
 
 # Use a different container username
-docker build -t hermes:custom --build-arg CONTAINER_USER=developer .
+docker build -t hermes:custom -f Dockerfile \
+  --build-arg CONTAINER_USER=developer ..
 ```
 
 The Dockerfile runs the official installer with
@@ -57,11 +59,10 @@ Browser and computer-use installation are skipped.  Configure providers
 and authenticate when running the container, not during the build.
 
 Both this build and the root multi-stage `all` image use
-`tools/relpath.sh` to rewrite absolute symlinks in `~/.hermes` as
-relative links and repair a copied UV runtime symlink.  The helper
-calculates paths lexically without requiring targets to exist or
-resolving symlinks.  The root build context must include
-`hermes/tools/relpath.sh`; the standalone context must include `tools/`.
+`tools/relpath.sh` from the shared repository root build context
+to rewrite absolute symlinks in `~/.hermes` as relative links and repair
+a copied UV runtime symlink.  The helper calculates paths lexically
+without requiring targets to exist or resolving symlinks.
 
 Set `NANO_CLASSIC_KEYBINDINGS=yes` to write classic nano keybindings
 to the container user's `~/.nanorc`.

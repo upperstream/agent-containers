@@ -11,16 +11,16 @@ directory: `/workspaces`.
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t herdr .
+docker build -t herdr -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t herdr -f herdr/Dockerfile herdr
+docker build -t herdr -f herdr/Dockerfile .
 ```
 
 ### Build arguments
@@ -32,11 +32,16 @@ docker build -t herdr -f herdr/Dockerfile herdr
 | `HERDR_VERSION`            | `0.8.2`.     | Herdr version to install                                 |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t herdr:dev --build-arg ENVIRONMENT=development .
+docker build -t herdr:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
 ```
+
+Both Dockerfiles copy `herdr/herdr_installer.sh.diff` from the shared
+repository root build context.  The patch lets the upstream installer
+select `HERDR_VERSION`.
 
 See the root [README](../README.md#development-image-privileges) for
 development-image privilege setup.

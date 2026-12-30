@@ -13,16 +13,16 @@ https://docs.github.com/en/copilot/how-tos/use-copilot-extensions/use-copilot-cl
 
 ## Build
 
-Build from this directory:
+Build from this directory, using the repository root as the context:
 
 ```bash
-docker build -t copilot .
+docker build -t copilot -f Dockerfile ..
 ```
 
 Or build from the repository root:
 
 ```bash
-docker build -t copilot -f copilot/Dockerfile copilot
+docker build -t copilot -f copilot/Dockerfile .
 ```
 
 ### Build arguments
@@ -36,12 +36,13 @@ docker build -t copilot -f copilot/Dockerfile copilot
 - `COPILOT_VERSION` defaults to `1.0.129`.  It is passed to the Copilot
   installer.
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t copilot:dev --build-arg ENVIRONMENT=development .
-docker build -t copilot:prerelease \
-    --build-arg COPILOT_VERSION=prerelease .
+docker build -t copilot:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t copilot:prerelease -f Dockerfile \
+  --build-arg COPILOT_VERSION=prerelease ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

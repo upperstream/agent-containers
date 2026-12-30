@@ -11,16 +11,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t crush .
+docker build -t crush -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t crush -f crush/Dockerfile crush
+docker build -t crush -f crush/Dockerfile .
 ```
 
 ### Build arguments
@@ -32,12 +32,15 @@ docker build -t crush -f crush/Dockerfile crush
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 | `CRUSH_VERSION`            | `v1.2.0`     | Git tag, e.g. `v0.89.0`, or `nightly`                    |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t crush:dev --build-arg ENVIRONMENT=development .
-docker build -t crush:v0.89.0 --build-arg CRUSH_VERSION=v0.89.0 .
-docker build -t crush:nightly --build-arg CRUSH_VERSION=nightly .
+docker build -t crush:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t crush:v0.89.0 -f Dockerfile \
+  --build-arg CRUSH_VERSION=v0.89.0 ..
+docker build -t crush:nightly -f Dockerfile \
+  --build-arg CRUSH_VERSION=nightly ..
 ```
 
 The builder uses `debian:trixie-slim` and downloads the prebuilt release

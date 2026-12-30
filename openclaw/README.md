@@ -12,16 +12,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t openclaw .
+docker build -t openclaw -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t openclaw -f openclaw/Dockerfile openclaw
+docker build -t openclaw -f openclaw/Dockerfile .
 ```
 
 ### Build arguments
@@ -38,12 +38,13 @@ docker build -t openclaw -f openclaw/Dockerfile openclaw
 If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
 version bundled with Node.js is kept.
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t openclaw:dev --build-arg ENVIRONMENT=development .
-docker build -t openclaw:2026.7.35 \
-    --build-arg OPENCLAW_VERSION=2026.7.35 .
+docker build -t openclaw:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t openclaw:2026.7.35 -f Dockerfile \
+  --build-arg OPENCLAW_VERSION=2026.7.35 ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

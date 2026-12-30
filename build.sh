@@ -25,6 +25,7 @@
 # `root` builds the root Dockerfile only (image name agents), and the
 # default (no provider given) is `root`.  The -a/--all option builds the
 # root Dockerfile plus all standalone providers.
+# Every build uses the project root as its build context.
 # `--cloud ORG/BUILDER` selects a Docker Build Cloud builder and is
 # incompatible with Podman.
 #
@@ -36,6 +37,7 @@ usage() {
 
 	Build and tag production and development container images based on the
 	current git branch, commit, and working tree state.
+	Run from the project root; all builds use it as their build context.
 
 	Providers:
 	  (none)            Root Dockerfile only (image: agents)
@@ -318,11 +320,11 @@ build_image() {
 	shift
 	if [ "$name" = root ]; then
 		image=agents
-		context=.
+		dockerfile=Dockerfile
 	else
 		case $name in
-			openwiki) context=openwiki-agent ;;
-			*)        context=$name ;;
+			openwiki) dockerfile=openwiki-agent/Dockerfile ;;
+			*)        dockerfile=$name/Dockerfile ;;
 		esac
 		image=$name
 	fi
@@ -330,12 +332,12 @@ build_image() {
 		if ! $docker buildx build --builder "$buildx_cloud_builder" \
 				--load --build-arg ENVIRONMENT="$environment" \
 				--build-arg NANO_CLASSIC_KEYBINDINGS=yes \
-				-t "$image:$first" "$context"; then
+				-t "$image:$first" -f "$dockerfile" .; then
 			return 1
 		fi
 	elif ! $docker build --build-arg ENVIRONMENT="$environment" \
 			--build-arg NANO_CLASSIC_KEYBINDINGS=yes \
-			-t "$image:$first" "$context"; then
+			-t "$image:$first" -f "$dockerfile" .; then
 		return 1
 	fi
 	tags="$image:$first"
@@ -612,16 +614,19 @@ n=$(cat "$dir/count" 2>/dev/null || echo 0)
 n=$((n + 1))
 echo "$n" > "$dir/count"
 tag=
+dockerfile=Dockerfile
 load=no
 prev=
 for a in "$@"; do
 	case $a in
 		--builder) prev=builder ;;
+		-f) prev=dockerfile ;;
 		-t) prev=tag ;;
 		--load) load=yes ;;
 		*)
 			case $prev in
 				builder) builder=$a ;;
+				dockerfile) dockerfile=$a ;;
 				tag) tag=$a ;;
 		esac
 			prev=
@@ -633,9 +638,9 @@ for a in "$@"; do
 	ctx=$a
 done
 if [ "$cmd" = buildx ]; then
-	echo "buildx $n builder=$builder load=$load ctx=$ctx tag=$tag" >> "$dir/log"
+	echo "buildx $n builder=$builder load=$load file=$dockerfile ctx=$ctx tag=$tag" >> "$dir/log"
 else
-	echo "build $n ctx=$ctx tag=$tag" >> "$dir/log"
+	echo "build $n file=$dockerfile ctx=$ctx tag=$tag" >> "$dir/log"
 fi
 fail_at=$(cat "$dir/fail_at" 2>/dev/null)
 if [ -n "$fail_at" ] && [ "$n" = "$fail_at" ]; then
@@ -653,75 +658,75 @@ EOF
 	t_repo_init
 	t_dirty
 	t_run 0 "R1 master, modified" root grok
-	t_logline R1 1 "build 1 ctx=. tag=agents:wip"
-	t_logline R1 2 "build 2 ctx=grok tag=grok:wip"
-	t_logline R1 3 "build 3 ctx=. tag=agents:dev-wip"
-	t_logline R1 4 "build 4 ctx=grok tag=grok:dev-wip"
+	t_logline R1 1 "build 1 file=Dockerfile ctx=. tag=agents:wip"
+	t_logline R1 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:wip"
+	t_logline R1 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-wip"
+	t_logline R1 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-wip"
 	t_expect_lines R1 4
 
 	t_repo_init
 	t_tag v1
 	t_run 0 "R2 master, clean, tip, tagged" root grok
-	t_logline R2 1 "build 1 ctx=. tag=agents:latest"
+	t_logline R2 1 "build 1 file=Dockerfile ctx=. tag=agents:latest"
 	t_logline R2 2 "tag src=agents:latest dst=agents:v1"
-	t_logline R2 5 "build 3 ctx=. tag=agents:dev"
+	t_logline R2 5 "build 3 file=Dockerfile ctx=. tag=agents:dev"
 	t_logline R2 6 "tag src=agents:dev dst=agents:dev-v1"
 	t_expect_lines R2 8
 
 	t_repo_init
 	t_run 0 "R3 master, clean, tip, no tag" root grok
-	t_logline R3 1 "build 1 ctx=. tag=agents:latest"
-	t_logline R3 2 "build 2 ctx=grok tag=grok:latest"
-	t_logline R3 3 "build 3 ctx=. tag=agents:dev"
-	t_logline R3 4 "build 4 ctx=grok tag=grok:dev"
+	t_logline R3 1 "build 1 file=Dockerfile ctx=. tag=agents:latest"
+	t_logline R3 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:latest"
+	t_logline R3 3 "build 3 file=Dockerfile ctx=. tag=agents:dev"
+	t_logline R3 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev"
 	t_expect_lines R3 4
 
 	t_repo_init
 	t_behind_remote master
 	t_tag v1
 	t_run 0 "R4 master, clean, not at tip, tagged" root grok
-	t_logline R4 1 "build 1 ctx=. tag=agents:v1"
-	t_logline R4 2 "build 2 ctx=grok tag=grok:v1"
-	t_logline R4 3 "build 3 ctx=. tag=agents:dev-v1"
-	t_logline R4 4 "build 4 ctx=grok tag=grok:dev-v1"
+	t_logline R4 1 "build 1 file=Dockerfile ctx=. tag=agents:v1"
+	t_logline R4 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:v1"
+	t_logline R4 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-v1"
+	t_logline R4 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-v1"
 	t_expect_lines R4 4
 
 	t_repo_init
 	t_behind_remote master
 	t_run 0 "R5 master, clean, not at tip, no tag" root grok
-	t_logline R5 1 "build 1 ctx=. tag=agents:wip"
-	t_logline R5 2 "build 2 ctx=grok tag=grok:wip"
-	t_logline R5 3 "build 3 ctx=. tag=agents:dev-wip"
-	t_logline R5 4 "build 4 ctx=grok tag=grok:dev-wip"
+	t_logline R5 1 "build 1 file=Dockerfile ctx=. tag=agents:wip"
+	t_logline R5 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:wip"
+	t_logline R5 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-wip"
+	t_logline R5 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-wip"
 	t_expect_lines R5 4
 
 	t_repo_init
 	t_branch feature
 	t_dirty
 	t_run 0 "R6 branch, modified" root grok
-	t_logline R6 1 "build 1 ctx=. tag=agents:feature-wip"
-	t_logline R6 2 "build 2 ctx=grok tag=grok:feature-wip"
-	t_logline R6 3 "build 3 ctx=. tag=agents:dev-feature-wip"
-	t_logline R6 4 "build 4 ctx=grok tag=grok:dev-feature-wip"
+	t_logline R6 1 "build 1 file=Dockerfile ctx=. tag=agents:feature-wip"
+	t_logline R6 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:feature-wip"
+	t_logline R6 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-feature-wip"
+	t_logline R6 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-feature-wip"
 	t_expect_lines R6 4
 
 	t_repo_init
 	t_branch feature
 	t_tag v1
 	t_run 0 "R7 branch, clean, tip, tagged" root grok
-	t_logline R7 1 "build 1 ctx=. tag=agents:feature"
+	t_logline R7 1 "build 1 file=Dockerfile ctx=. tag=agents:feature"
 	t_logline R7 2 "tag src=agents:feature dst=agents:feature-v1"
-	t_logline R7 5 "build 3 ctx=. tag=agents:dev-feature"
+	t_logline R7 5 "build 3 file=Dockerfile ctx=. tag=agents:dev-feature"
 	t_logline R7 6 "tag src=agents:dev-feature dst=agents:dev-feature-v1"
 	t_expect_lines R7 8
 
 	t_repo_init
 	t_branch feature
 	t_run 0 "R8 branch, clean, tip, no tag" root grok
-	t_logline R8 1 "build 1 ctx=. tag=agents:feature"
-	t_logline R8 2 "build 2 ctx=grok tag=grok:feature"
-	t_logline R8 3 "build 3 ctx=. tag=agents:dev-feature"
-	t_logline R8 4 "build 4 ctx=grok tag=grok:dev-feature"
+	t_logline R8 1 "build 1 file=Dockerfile ctx=. tag=agents:feature"
+	t_logline R8 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:feature"
+	t_logline R8 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-feature"
+	t_logline R8 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-feature"
 	t_expect_lines R8 4
 
 	t_repo_init
@@ -729,57 +734,65 @@ EOF
 	t_behind_remote feature
 	t_tag v1
 	t_run 0 "R9 branch, clean, not at tip, tagged" root grok
-	t_logline R9 1 "build 1 ctx=. tag=agents:feature-v1"
-	t_logline R9 2 "build 2 ctx=grok tag=grok:feature-v1"
-	t_logline R9 3 "build 3 ctx=. tag=agents:dev-feature-v1"
-	t_logline R9 4 "build 4 ctx=grok tag=grok:dev-feature-v1"
+	t_logline R9 1 "build 1 file=Dockerfile ctx=. tag=agents:feature-v1"
+	t_logline R9 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:feature-v1"
+	t_logline R9 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-feature-v1"
+	t_logline R9 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-feature-v1"
 	t_expect_lines R9 4
 
 	t_repo_init
 	t_branch feature
 	t_behind_remote feature
 	t_run 0 "R10 branch, clean, not at tip, no tag" root grok
-	t_logline R10 1 "build 1 ctx=. tag=agents:feature-wip"
-	t_logline R10 2 "build 2 ctx=grok tag=grok:feature-wip"
-	t_logline R10 3 "build 3 ctx=. tag=agents:dev-feature-wip"
-	t_logline R10 4 "build 4 ctx=grok tag=grok:dev-feature-wip"
+	t_logline R10 1 "build 1 file=Dockerfile ctx=. tag=agents:feature-wip"
+	t_logline R10 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:feature-wip"
+	t_logline R10 3 "build 3 file=Dockerfile ctx=. tag=agents:dev-feature-wip"
+	t_logline R10 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev-feature-wip"
 	t_expect_lines R10 4
 
 	# Provider and option cases (scratch repo: master, clean, at tip)
 	t_repo_init
 	t_run 0 "P1 no providers -> root only"
-	t_logline P1 1 "build 1 ctx=. tag=agents:latest"
-	t_logline P1 2 "build 2 ctx=. tag=agents:dev"
+	t_logline P1 1 "build 1 file=Dockerfile ctx=. tag=agents:latest"
+	t_logline P1 2 "build 2 file=Dockerfile ctx=. tag=agents:dev"
 	t_expect_lines P1 2
 
 	t_repo_init
 	t_run 0 "P2 grok pi" grok pi
-	t_logline P2 1 "build 1 ctx=grok tag=grok:latest"
-	t_logline P2 2 "build 2 ctx=pi tag=pi:latest"
-	t_logline P2 3 "build 3 ctx=grok tag=grok:dev"
-	t_logline P2 4 "build 4 ctx=pi tag=pi:dev"
+	t_logline P2 1 "build 1 file=grok/Dockerfile ctx=. tag=grok:latest"
+	t_logline P2 2 "build 2 file=pi/Dockerfile ctx=. tag=pi:latest"
+	t_logline P2 3 "build 3 file=grok/Dockerfile ctx=. tag=grok:dev"
+	t_logline P2 4 "build 4 file=pi/Dockerfile ctx=. tag=pi:dev"
 	t_expect_lines P2 4
 
 	t_repo_init
 	t_run 0 "P3 openwiki" openwiki
-	t_logline P3 1 "build 1 ctx=openwiki-agent tag=openwiki:latest"
+	t_logline P3 1 "build 1 file=openwiki-agent/Dockerfile ctx=. tag=openwiki:latest"
 	t_expect_lines P3 2
 
 	t_repo_init
 	t_run 0 "P4 dedup" root root grok
-	t_logline P4 1 "build 1 ctx=. tag=agents:latest"
-	t_logline P4 2 "build 2 ctx=grok tag=grok:latest"
-	t_logline P4 3 "build 3 ctx=. tag=agents:dev"
-	t_logline P4 4 "build 4 ctx=grok tag=grok:dev"
+	t_logline P4 1 "build 1 file=Dockerfile ctx=. tag=agents:latest"
+	t_logline P4 2 "build 2 file=grok/Dockerfile ctx=. tag=grok:latest"
+	t_logline P4 3 "build 3 file=Dockerfile ctx=. tag=agents:dev"
+	t_logline P4 4 "build 4 file=grok/Dockerfile ctx=. tag=grok:dev"
 	t_expect_lines P4 4
 
 	t_repo_init
 	t_run 0 "P5 -a flag" -a
 	t_expect_lines P5 40
-	t_logline P5 1 "build 1 ctx=. tag=agents:latest"
-	t_logline P5 2 "build 2 ctx=aider tag=aider:latest"
-	t_logline P5 21 "build 21 ctx=. tag=agents:dev"
-	t_logline P5 40 "build 40 ctx=pi tag=pi:dev"
+	n=0
+	for tag in latest dev; do
+		for provider in root $standalone_providers; do
+			case $provider in
+				root) file=Dockerfile; image=agents ;;
+				openwiki) file=openwiki-agent/Dockerfile; image=openwiki ;;
+				*) file=$provider/Dockerfile; image=$provider ;;
+			esac
+			n=$((n + 1))
+			t_logline P5 "$n" "build $n file=$file ctx=. tag=$image:$tag"
+		done
+	done
 	t_out_has P5 "openwiki:dev"
 
 	t_repo_init
@@ -824,26 +837,26 @@ EOF
 	t_run 0 "P13 Docker Build Cloud builder argument" \
 		--cloud acme/default grok pi
 	t_logline P13 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+		"buildx 1 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:latest"
 	t_logline P13 2 \
-		"buildx 2 builder=cloud-acme-default load=yes ctx=pi tag=pi:latest"
+		"buildx 2 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:latest"
 	t_logline P13 3 \
-		"buildx 3 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+		"buildx 3 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:dev"
 	t_logline P13 4 \
-		"buildx 4 builder=cloud-acme-default load=yes ctx=pi tag=pi:dev"
+		"buildx 4 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:dev"
 	t_expect_lines P13 4
 
 	t_repo_init
 	t_run 0 "P14 Docker Build Cloud equals form" \
 		--cloud=acme/default grok pi
 	t_logline P14 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+		"buildx 1 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:latest"
 	t_logline P14 2 \
-		"buildx 2 builder=cloud-acme-default load=yes ctx=pi tag=pi:latest"
+		"buildx 2 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:latest"
 	t_logline P14 3 \
-		"buildx 3 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+		"buildx 3 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:dev"
 	t_logline P14 4 \
-		"buildx 4 builder=cloud-acme-default load=yes ctx=pi tag=pi:dev"
+		"buildx 4 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:dev"
 	t_expect_lines P14 4
 
 	t_repo_init
@@ -879,33 +892,33 @@ EOF
 	t_run 0 "C1 cloud without providers defaults to root" \
 		--cloud acme/default
 	t_logline C1 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=. tag=agents:latest"
+		"buildx 1 builder=cloud-acme-default load=yes file=Dockerfile ctx=. tag=agents:latest"
 	t_logline C1 2 \
-		"buildx 2 builder=cloud-acme-default load=yes ctx=. tag=agents:dev"
+		"buildx 2 builder=cloud-acme-default load=yes file=Dockerfile ctx=. tag=agents:dev"
 	t_expect_lines C1 2
 
 	t_run 0 "C2 option before cloud" -k --cloud acme/default grok
 	t_logline C2 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+		"buildx 1 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:latest"
 	t_logline C2 2 \
-		"buildx 2 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+		"buildx 2 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:dev"
 	t_expect_lines C2 2
 
 	t_run_fail 1 "C3 options after cloud" 5 --cloud acme/default -ka
 	t_expect_lines C3 40
 	t_logline C3 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=. tag=agents:latest"
+		"buildx 1 builder=cloud-acme-default load=yes file=Dockerfile ctx=. tag=agents:latest"
 	t_logline C3 40 \
-		"buildx 40 builder=cloud-acme-default load=yes ctx=pi tag=pi:dev"
+		"buildx 40 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:dev"
 	t_out_has C3 "cline (production)"
 	t_out_has C3 "Successfully built:"
 
 	t_run 0 "C4 end of options after cloud" \
 		--cloud acme/default -- grok
 	t_logline C4 1 \
-		"buildx 1 builder=cloud-acme-default load=yes ctx=grok tag=grok:latest"
+		"buildx 1 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:latest"
 	t_logline C4 2 \
-		"buildx 2 builder=cloud-acme-default load=yes ctx=grok tag=grok:dev"
+		"buildx 2 builder=cloud-acme-default load=yes file=grok/Dockerfile ctx=. tag=grok:dev"
 	t_expect_lines C4 2
 
 	t_run 2 "C5 empty cloud builder argument" --cloud "" grok
@@ -919,6 +932,14 @@ EOF
 	t_run 2 "C7 test rejects cloud option" --cloud acme/default --test
 	t_out_has C7 "--test takes no other arguments"
 	t_expect_lines C7 0
+
+	t_run 0 "C8 cloud OpenWiki uses its standalone Dockerfile" \
+		--cloud acme/default openwiki
+	t_logline C8 1 \
+		"buildx 1 builder=cloud-acme-default load=yes file=openwiki-agent/Dockerfile ctx=. tag=openwiki:latest"
+	t_logline C8 2 \
+		"buildx 2 builder=cloud-acme-default load=yes file=openwiki-agent/Dockerfile ctx=. tag=openwiki:dev"
+	t_expect_lines C8 2
 
 	# P18: neither podman nor docker on PATH (and DOCKER unset)
 	t_repo_init
@@ -946,12 +967,12 @@ EOF
 	t_out_has P14 "Failed to build:"
 
 	t_run 0 "P15 end of options before providers" -- grok pi
-	t_logline P15 1 "build 1 ctx=grok tag=grok:latest"
-	t_logline P15 2 "build 2 ctx=pi tag=pi:latest"
+	t_logline P15 1 "build 1 file=grok/Dockerfile ctx=. tag=grok:latest"
+	t_logline P15 2 "build 2 file=pi/Dockerfile ctx=. tag=pi:latest"
 	t_expect_lines P15 4
 
 	t_run 0 "P16 end of options with no providers" --
-	t_logline P16 1 "build 1 ctx=. tag=agents:latest"
+	t_logline P16 1 "build 1 file=Dockerfile ctx=. tag=agents:latest"
 	t_expect_lines P16 2
 
 	t_run 2 "P17 option after -- is a provider" -- -k

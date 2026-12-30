@@ -11,16 +11,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t codex .
+docker build -t codex -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t codex -f codex/Dockerfile codex
+docker build -t codex -f codex/Dockerfile .
 ```
 
 ### Build arguments
@@ -34,11 +34,13 @@ docker build -t codex -f codex/Dockerfile codex
 | `CODEX_HOME`               | `/usr/local/codex` | Codex CLI path required by runtime copies        |
 | `CODEX_INSTALL_DIR`        | `/usr/local/bin` | Codex CLI executable directory                     |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t codex:dev --build-arg ENVIRONMENT=development .
-docker build -t codex:0.142.5 --build-arg CODEX_RELEASE=0.142.5 .
+docker build -t codex:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t codex:0.142.5 -f Dockerfile \
+  --build-arg CODEX_RELEASE=0.142.5 ..
 ```
 
 The installer is run with `CODEX_NON_INTERACTIVE=1`.

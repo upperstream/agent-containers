@@ -12,16 +12,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t openwiki .
+docker build -t openwiki -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t openwiki -f openwiki-agent/Dockerfile openwiki-agent
+docker build -t openwiki -f openwiki-agent/Dockerfile .
 ```
 
 ### Build arguments
@@ -38,11 +38,13 @@ docker build -t openwiki -f openwiki-agent/Dockerfile openwiki-agent
 If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
 version bundled with Node.js is kept.
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t openwiki:dev --build-arg ENVIRONMENT=development .
-docker build -t openwiki:pinned --build-arg OPENWIKI_VERSION=0.4.3 .
+docker build -t openwiki:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t openwiki:pinned -f Dockerfile \
+  --build-arg OPENWIKI_VERSION=0.4.3 ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

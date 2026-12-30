@@ -12,16 +12,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t gemini .
+docker build -t gemini -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t gemini -f gemini/Dockerfile gemini
+docker build -t gemini -f gemini/Dockerfile .
 ```
 
 ### Build arguments
@@ -38,11 +38,13 @@ docker build -t gemini -f gemini/Dockerfile gemini
 If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
 version bundled with Node.js is kept.
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t gemini:dev --build-arg ENVIRONMENT=development .
-docker build -t gemini:preview --build-arg GEMINI_RELEASE=preview .
+docker build -t gemini:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t gemini:preview -f Dockerfile \
+  --build-arg GEMINI_RELEASE=preview ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

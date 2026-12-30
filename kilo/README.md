@@ -11,16 +11,16 @@ directory: `/workspaces`.
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t kilo .
+docker build -t kilo -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t kilo -f kilo/Dockerfile kilo
+docker build -t kilo -f kilo/Dockerfile .
 ```
 
 ### Build arguments
@@ -32,11 +32,13 @@ docker build -t kilo -f kilo/Dockerfile kilo
 | `KILO_VERSION`             | `7.8.1`      | Kilo version to install                                  |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t kilo:dev --build-arg ENVIRONMENT=development .
-docker build -t kilo:7.8.1 --build-arg KILO_VERSION=7.8.1 .
+docker build -t kilo:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t kilo:7.8.1 -f Dockerfile \
+  --build-arg KILO_VERSION=7.8.1 ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

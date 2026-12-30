@@ -12,16 +12,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t grok .
+docker build -t grok -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t grok -f grok/Dockerfile grok
+docker build -t grok -f grok/Dockerfile .
 ```
 
 ### Build arguments
@@ -34,14 +34,16 @@ docker build -t grok -f grok/Dockerfile grok
 | `GROK_VERSION`             | `1.0.116`    | Pin a Grok CLI version for the installer                                 |
 | `GROK_CHANNEL`             | (unset)      | Reserved for channel selection (passed through like the root Dockerfile) |
 
-Examples:
+Examples (from this directory):
 
 ```bash
 # Development image (extra packages and authenticated doas)
-docker build -t grok:dev --build-arg ENVIRONMENT=development .
+docker build -t grok:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
 
 # Pin a specific Grok version
-docker build -t grok:1.0.116 --build-arg GROK_VERSION=1.0.116 .
+docker build -t grok:1.0.116 -f Dockerfile \
+  --build-arg GROK_VERSION=1.0.116 ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

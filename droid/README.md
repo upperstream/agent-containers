@@ -11,16 +11,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t droid .
+docker build -t droid -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t droid -f droid/Dockerfile droid
+docker build -t droid -f droid/Dockerfile .
 ```
 
 ### Build arguments
@@ -37,11 +37,13 @@ docker build -t droid -f droid/Dockerfile droid
 If `NPM_VERSION` is set, npm is upgraded or downgraded to that version.
 Otherwise, the npm bundled with Node.js is kept.
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t droid:dev --build-arg ENVIRONMENT=development .
-docker build -t droid:pinned --build-arg DROID_VERSION=0.200.0 .
+docker build -t droid:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t droid:pinned -f Dockerfile \
+  --build-arg DROID_VERSION=0.200.0 ..
 ```
 
 The package is installed with `npm install -g --ignore-scripts`.

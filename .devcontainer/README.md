@@ -184,12 +184,13 @@ tests/docker_build_test.sh
 tests/podman_build_test.sh
 ```
 
-The build tests default to the root Dockerfile.  To test a standalone
-image, supply the Dockerfile and context, for example:
+The build tests default to the root Dockerfile and repository root
+context.  To test a standalone image, supply its Dockerfile and keep the
+same context, for example:
 
 ```sh
-tests/docker_build_test.sh cline/Dockerfile cline
-tests/podman_build_test.sh cline/Dockerfile cline
+tests/docker_build_test.sh cline/Dockerfile .
+tests/podman_build_test.sh cline/Dockerfile .
 ```
 
 For Docker Build Cloud, first sign in to Docker and register a cloud

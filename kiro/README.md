@@ -11,16 +11,16 @@ directory: `/workspaces`.
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t kiro .
+docker build -t kiro -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t kiro -f kiro/Dockerfile kiro
+docker build -t kiro -f kiro/Dockerfile .
 ```
 
 ### Build arguments
@@ -33,12 +33,15 @@ docker build -t kiro -f kiro/Dockerfile kiro
 | `KIRO_CHANNEL`             | (unset)      | Installer channel (`--channel ...` when set)                  |
 | `KIRO_FORCE`               | (unset)      | Set to any non-empty value to pass `--force` to the installer |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t kiro:dev --build-arg ENVIRONMENT=development .
-docker build -t kiro:channel --build-arg KIRO_CHANNEL=stable .
-docker build -t kiro:force --build-arg KIRO_FORCE=1 .
+docker build -t kiro:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t kiro:channel -f Dockerfile \
+  --build-arg KIRO_CHANNEL=stable ..
+docker build -t kiro:force -f Dockerfile \
+  --build-arg KIRO_FORCE=1 ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

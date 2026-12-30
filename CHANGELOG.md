@@ -17,6 +17,12 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * Move the lexical relative-path helper to `tools/relpath.sh` so all
+    standalone builds can use it.  Update the root and standalone
+    [Hermes Agent][] Dockerfiles to use the shared path.
+  * Use the repository root as the build context for all standalone
+    Dockerfiles, including normal and Build Cloud builds in `build.sh`.
+    Update build examples and shared helper and patch paths accordingly.
   * [Hermes Agent][]: Skip computer-use installation alongside setup
     and browser installation.  Applies to the root multi-stage `all`
     image and the standalone `hermes/` build.
@@ -79,7 +85,7 @@
 * Fixed:
   * [Hermes Agent][]: Convert absolute Hermes-home symlinks to relative
     links and repair a copied UV runtime symlink with the new lexical
-    `hermes/tools/relpath.sh` helper.  Applies to the root multi-stage
+    `tools/relpath.sh` helper.  Applies to the root multi-stage
     `all` image and the standalone `hermes/` build.
   * Fix unknown short option handling in `build.sh`: report the option
     and exit with status 2 without building images.  Extend the

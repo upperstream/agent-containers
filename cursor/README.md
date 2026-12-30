@@ -11,16 +11,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t cursor .
+docker build -t cursor -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t cursor -f cursor/Dockerfile cursor
+docker build -t cursor -f cursor/Dockerfile .
 ```
 
 ### Build arguments
@@ -31,10 +31,11 @@ docker build -t cursor -f cursor/Dockerfile cursor
 | `ENVIRONMENT`              | `production` | `production` or `development` (adds `doas`/sudo tooling) |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t cursor:dev --build-arg ENVIRONMENT=development .
+docker build -t cursor:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

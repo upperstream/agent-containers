@@ -24,6 +24,10 @@ There are two parallel build definitions for every agent:
   stages.  OpenWiki lives in `openwiki-agent/` but its provider and
   stage name is `openwiki`.
 
+Both definitions use the repository root as their build context.  Select
+a standalone Dockerfile with `-f <agent>/Dockerfile .` from that root,
+not with the agent directory as context.
+
 The two definitions are not generated from each other.  Every change
 to an agent's install logic or version pin must be made by hand in both
 places, and the `all` stage in the root `Dockerfile` needs its own
@@ -66,7 +70,7 @@ numbers too.
 # Build tests, run from inside the Dev Container `agents` service
 tests/docker_build_test.sh [DOCKERFILE [CONTEXT]]
 tests/podman_build_test.sh [DOCKERFILE [CONTEXT]]
-# e.g. tests/docker_build_test.sh cline/Dockerfile cline
+# e.g. tests/docker_build_test.sh cline/Dockerfile .
 
 # Check builder socket access and TCP isolation, from inside `agents`
 tests/builder_socket_test.sh
@@ -137,16 +141,16 @@ so keep scripts ShellCheck-clean and Markdown markdownlint-clean.
   (via the `bin_stripper` stage).
 - Herdr's upstream installer cannot select a version, so
   `herdr/herdr_installer.sh.diff` is applied with `patch` at build
-  time.  The root `Dockerfile` copies it from `herdr/`, so the root
-  build context must be the repository root.  If upstream changes the
-  installer, the patch may stop applying.
+  time.  Both Dockerfiles copy it from `herdr/` in the shared repository
+  root build context.  If upstream changes the installer, the patch may
+  stop applying.
 - Hermes is built by cloning the repository at `HERMES_VERSION` and
   running its `scripts/install.sh` as `CONTAINER_USER`, not a web
   bootstrap script.  Setup, browser, and computer-use installation are
-  skipped.  Both Dockerfiles use `hermes/tools/relpath.sh` (relative to
-  the repository root) to rewrite absolute Hermes-home symlinks and
-  repair a copied UV runtime symlink.  Keep that helper in each build
-  context: `hermes/tools/` for the root and `tools/` for standalone.
+  skipped.  Both Dockerfiles use the shared `tools/relpath.sh` helper to
+  rewrite absolute Hermes-home symlinks and repair a copied UV runtime
+  symlink.  Keep `tools/` in the shared repository root build context
+  for both builds.
 - The root `Dockerfile` has a `hermes_builder` stage but no `hermes`
   runtime stage; Hermes is only reachable there through `PROVIDER=all`.
 - `apt-get update` and `apt-get install` must stay in the same `RUN`

@@ -11,16 +11,16 @@ Working directory: `/workspaces`.
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t antigravity .
+docker build -t antigravity -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t antigravity -f antigravity/Dockerfile antigravity
+docker build -t antigravity -f antigravity/Dockerfile .
 ```
 
 ### Build arguments
@@ -32,11 +32,13 @@ docker build -t antigravity -f antigravity/Dockerfile antigravity
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 | `ANTIGRAVITY_VERSION`      | `1.5.22`     | Antigravity CLI release version (`latest` or a version)  |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t antigravity:dev --build-arg ENVIRONMENT=development .
-docker build -t antigravity:1.5.22 --build-arg ANTIGRAVITY_VERSION=1.5.22 .
+docker build -t antigravity:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t antigravity:1.5.22 -f Dockerfile \
+  --build-arg ANTIGRAVITY_VERSION=1.5.22 ..
 ```
 
 The builder uses `debian:trixie-slim` and downloads the prebuilt GitHub

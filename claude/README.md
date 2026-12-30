@@ -17,16 +17,16 @@ directory: `/workspaces`.
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t claude .
+docker build -t claude -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t claude -f claude/Dockerfile claude
+docker build -t claude -f claude/Dockerfile .
 ```
 
 ### Build arguments
@@ -38,11 +38,12 @@ docker build -t claude -f claude/Dockerfile claude
 | `ENVIRONMENT`              | `production` | `production` or `development` (adds `doas`/sudo tooling) |
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t claude:dev --build-arg ENVIRONMENT=development .
-docker build -t claude:latest .
+docker build -t claude:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t claude:latest -f Dockerfile ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

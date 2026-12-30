@@ -11,16 +11,16 @@ The default container user is `user` (override at build time with
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t cline .
+docker build -t cline -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t cline -f cline/Dockerfile cline
+docker build -t cline -f cline/Dockerfile .
 ```
 
 ### Build arguments
@@ -37,11 +37,13 @@ docker build -t cline -f cline/Dockerfile cline
 If `NPM_VERSION` is set, npm is changed to that version; otherwise, the
 version bundled with Node.js is kept.
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t cline:dev --build-arg ENVIRONMENT=development .
-docker build -t cline:3.0.76 --build-arg CLINE_RELEASE=3.0.76 .
+docker build -t cline:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t cline:3.0.76 -f Dockerfile \
+  --build-arg CLINE_RELEASE=3.0.76 ..
 ```
 
 See the root [README](../README.md#development-image-privileges) for

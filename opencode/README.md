@@ -11,16 +11,16 @@ directory: `/workspaces`.
 
 ## Build
 
-From this directory:
+From this directory, using the repository root as the build context:
 
 ```bash
-docker build -t opencode .
+docker build -t opencode -f Dockerfile ..
 ```
 
 From the repository root:
 
 ```bash
-docker build -t opencode -f opencode/Dockerfile opencode
+docker build -t opencode -f opencode/Dockerfile .
 ```
 
 ### Build arguments
@@ -32,11 +32,13 @@ docker build -t opencode -f opencode/Dockerfile opencode
 | `NANO_CLASSIC_KEYBINDINGS` | (unset)      | Set to `yes` for classic nano keybindings                |
 | `OPENCODE_VERSION`         | `1.18.34`    | OpenCode version to install                              |
 
-Examples:
+Examples (from this directory):
 
 ```bash
-docker build -t opencode:dev --build-arg ENVIRONMENT=development .
-docker build -t opencode:1.18.34 --build-arg OPENCODE_VERSION=1.18.34 .
+docker build -t opencode:dev -f Dockerfile \
+  --build-arg ENVIRONMENT=development ..
+docker build -t opencode:1.18.34 -f Dockerfile \
+  --build-arg OPENCODE_VERSION=1.18.34 ..
 ```
 
 The installer uses `--no-modify-path`; the binary is copied to

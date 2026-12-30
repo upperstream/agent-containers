@@ -301,7 +301,7 @@ ARG CONTAINER_USER      # derived from global default
 ARG HERMES_INSTALL_DIR  # derived from global default
 ARG HERMES_VERSION	# derived from global default
 
-ADD ./hermes/tools/relpath.sh /tmp/relpath.sh
+ADD ./tools/relpath.sh /tmp/relpath.sh
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -479,7 +479,7 @@ COPY --link --from=openwiki_builder "/usr/local/node-${NODE_VERSION}/lib/node_mo
 
 COPY --link --from=pi_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent" "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent"
 
-ADD ./hermes/tools/relpath.sh /tmp/relpath.sh
+ADD ./tools/relpath.sh /tmp/relpath.sh
 
 RUN mkdir -p "/home/${CONTAINER_USER}/.config" \
       "/home/${CONTAINER_USER}/.local/bin" && \

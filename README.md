@@ -122,17 +122,17 @@ Use Docker with BuildKit or Podman with `COPY --link` support.
 Linked copy layers reuse cached unchanged agent files when earlier
 layers change, in root, standalone, and Dev Container builder images.
 
-Build a single agent from its directory (recommended when you only need
-one tool):
+Build a single agent with its standalone Dockerfile when you only need
+one tool.  All builds use the repository root as their build context:
 
 ```bash
-# From the agent directory
-cd grok && docker build -t grok .
-
 # From the repository root
-docker build -t grok -f grok/Dockerfile grok
-docker build -t claude -f claude/Dockerfile claude
-docker build -t codex -f codex/Dockerfile codex
+docker build -t grok -f grok/Dockerfile .
+docker build -t claude -f claude/Dockerfile .
+docker build -t codex -f codex/Dockerfile .
+
+# From the agent directory, keep the repository root as context
+(cd grok && docker build -t grok -f Dockerfile ..)
 ```
 
 Version pins and agent-specific build args are documented in each [agent
@@ -141,11 +141,11 @@ README](#agents).
 ```bash
 docker build -t copilot:stable -f copilot/Dockerfile \
   --build-arg COPILOT_VERSION=stable \
-  copilot
+  .
 
 docker build -t grok:dev -f grok/Dockerfile \
   --build-arg ENVIRONMENT=development \
-  grok
+  .
 ```
 
 ---
@@ -231,8 +231,9 @@ Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
 downgraded to the specified version.  Otherwise the npm bundled with
 Node.js is kept.
 
-Use standalone Dockerfiles for minimal build contexts and docs next to
-one install path.  Use the root Dockerfile for one image with many
+Use standalone Dockerfiles for a single agent and docs next to its
+install path.  Both standalone and root Dockerfiles share the repository
+root build context.  Use the root Dockerfile for one image with many
 agents on `PATH`, or to iterate on the shared multi-stage graph.
 
 ### What `PROVIDER=all` installs
@@ -267,7 +268,8 @@ images based on the current git branch, commit, and working tree state:
 a modified tree builds `wip`/`dev-wip` (prefixed with the branch name
 on non-master branches), while a clean tree builds `latest`/`dev` or a
 git tag such as `20260904`/`dev-20260904`.  It uses podman when
-available and docker otherwise.
+available and docker otherwise.  Root and standalone builds use the
+repository root as their build context, including with Build Cloud.
 
 ```bash
 # Build and tag the root images (default)
@@ -464,6 +466,8 @@ reuse it.
 ├── .gitignore
 ├── .markdownlint.json
 ├── build.sh                        # Build + tag the agents images
+├── tools/
+│   └── relpath.sh                  # Shared lexical relative paths
 ├── tests/
 │   ├── docker_build_test.sh        # Build root Dockerfile via docker_builder
 │   └── podman_build_test.sh        # Build root Dockerfile via podman_builder
