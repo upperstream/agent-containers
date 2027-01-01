@@ -217,7 +217,9 @@ ARG CONTAINER_USER  # global default
 
 COPY --link --from=cursor_builder /root/.local/share/cursor-agent/versions "/home/${CONTAINER_USER}/.local/share/cursor-agent/versions"
 
-RUN ln -s "$(echo /home/${CONTAINER_USER}/.local/share/cursor-agent/versions/*-*/cursor-agent)" /usr/local/bin/cursor-agent
+RUN for f in agent cursor-agent; do \
+      ln -s "$(echo /home/${CONTAINER_USER}/.local/share/cursor-agent/versions/*-*/cursor-agent)" /usr/local/bin/"$f"; \
+    done
 
 FROM node_base AS droid_builder
 ARG DROID_VERSION   # global default

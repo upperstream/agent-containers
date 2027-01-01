@@ -1,7 +1,7 @@
 # Cursor Agent container
 
 Debian-based image with [Cursor Agent](https://cursor.com/) CLI
-(`cursor-agent`), plus common editor and search tools
+(`agent` and `cursor-agent`), plus common editor and search tools
 (`git`, `ripgrep`, `fd`, `vim`, `nano`, etc.).
 
 The default container user is `user` (override at build time with
@@ -62,6 +62,7 @@ environment.
 | Path                                             | Description                                  |
 |--------------------------------------------------|----------------------------------------------|
 | `/home/user/.local/share/cursor-agent/versions/` | Installed agent version tree                 |
+| `/usr/local/bin/agent`                           | Symlink into the installed version directory |
 | `/usr/local/bin/cursor-agent`                    | Symlink into the installed version directory |
 | `/workspaces`                                    | Default working directory                    |
 

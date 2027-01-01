@@ -27,6 +27,9 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Cursor Agent][]: Add `agent` on `PATH` alongside `cursor-agent`.
+    Applies to the root multi-stage `PROVIDER=cursor` stage and the
+    standalone `cursor/` build.
   * [Grok Build 2][]: Point the root image's `grok2`, `gork2`, and
     `cursor-agent2` commands at matching `*2` names in `$GROK_HOME/bin`,
     such as `$GROK_HOME/bin/grok2`.  Applies to the root multi-stage
@@ -505,6 +508,8 @@
   "CLI – Codex | OpenAI Developers"
 [Crush]: https://github.com/charmbracelet/crush
   "charmbracelet/crush: Glamourous agentic coding for all 💘"
+[Cursor Agent]: https://cursor.com/
+  "Cursor"
 [Droid CLI]: https://factory.com/product/cli
   "Factory Terminal UI | Interactive AI Agents in Your Terminal"
 [Gemini API CLI]: https://github.com/google-gemini/gemini-api-cli
