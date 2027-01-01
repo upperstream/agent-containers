@@ -300,10 +300,14 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.grok2" && \
     mv "/home/${CONTAINER_USER}/.local/share/grok2/config.toml" "/home/${CONTAINER_USER}/.grok2/config.toml" && \
     for f in bin docs downloads; do \
       ln -s "../.local/share/grok2/$f" "/home/${CONTAINER_USER}/.grok2/"; done && \
+    cd "/home/${CONTAINER_USER}/.local/share/grok2/bin" && \
+    ln -s grok grok2 && \
+    ln -s gork gork2 && \
+    ln -s agent-host cursor-agent2 && \
     cd /usr/local/bin && \
-    ln -s "/home/${CONTAINER_USER}/.grok2/bin/agent-host" cursor-agent2 && \
-    ln -s "/home/${CONTAINER_USER}/.grok2/bin/grok" grok2 && \
-    ln -s "/home/${CONTAINER_USER}/.grok2/bin/gork" gork2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/cursor-agent2" cursor-agent2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/grok2" grok2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/gork2" gork2 && \
     ln -s grok2 grok && \
     ln -s gork2 gork
 ENV GROK_HOME="/home/${CONTAINER_USER}/.grok2"
@@ -519,25 +523,29 @@ COPY --link --from=pi_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/
 RUN mkdir -p "/home/${CONTAINER_USER}/.grok2" && \
     mv "/home/${CONTAINER_USER}/.local/share/grok2/config.toml" "/home/${CONTAINER_USER}/.grok2/config.toml" && \
     for f in bin docs downloads; do \
-      ln -s "../.local/share/grok2/$f" "/home/${CONTAINER_USER}/.grok2/"; done
+      ln -s "../.local/share/grok2/$f" "/home/${CONTAINER_USER}/.grok2/"; done && \
+    cd "/home/${CONTAINER_USER}/.local/share/grok2/bin" && \
+    ln -s grok grok2 && \
+    ln -s gork gork2 && \
+    ln -s agent-host cursor-agent2
 RUN <<EOT /bin/sh
 cat <<'EOF' >/usr/local/bin/grok2
 #!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+GROK_HOME="\${GROK2_HOME:-\$HOME/.grok2}"
 export GROK_HOME
-exec "$GROK_HOME/bin/grok" "$@"
+exec "\$GROK_HOME/bin/grok2" "\$@"
 EOF
 cat <<'EOF' >/usr/local/bin/cursor-agent2
 #!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+GROK_HOME="\${GROK2_HOME:-\$HOME/.grok2}"
 export GROK_HOME
-exec "$GROK_HOME/bin/agent-host" "$@"
+exec "\$GROK_HOME/bin/cursor-agent2" "\$@"
 EOF
 cat <<'EOF' >/usr/local/bin/gork2
 #!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+GROK_HOME="\${GROK2_HOME:-\$HOME/.grok2}"
 export GROK_HOME
-exec "$GROK_HOME/bin/gork" "$@"
+exec "\$GROK_HOME/bin/gork2" "\$@"
 EOF
 chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2 /usr/local/bin/gork2
 EOT
@@ -598,6 +606,7 @@ FROM "${ENVIRONMENT}"
 ARG CONTAINER_USER  # global default
 ENV EDITOR="${EDITOR}"
 ENV GIT_EDITOR="${GIT_EDITOR}"
+ENV GROK2_HOME="/home/${CONTAINER_USER}/.grok2"
 ENV PATH="/home/${CONTAINER_USER}/.local/bin:${PATH}"
 ENV TERM="${TERM}"
 

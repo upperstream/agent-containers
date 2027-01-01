@@ -195,7 +195,13 @@ The monorepo root `Dockerfile` builds this payload as `PROVIDER=grok2`
 and installs it alongside legacy Grok Build (`PROVIDER=grok` and
 `PROVIDER=all`).  Legacy 1.x uses `~/.grok` and the `grok` command;
 Grok Build 2 uses `~/.local/share/grok2`, `~/.grok2`, `grok2`, and
-`cursor-agent2`.  The `all` image keeps `GROK_HOME` wrappers for the
+`cursor-agent2`.  The root image also adds `bin/grok2`, `bin/gork2`,
+and `bin/cursor-agent2`, and points those `PATH` commands at the
+matching names.  The `all` image keeps `GROK_HOME` wrappers for the
 Grok Build 2 commands so they do not share `~/.grok` with the legacy
-CLI.  This directory is a standalone Dockerfile so you can build and
-document Grok Build 2 without the multi-agent graph.
+CLI; those wrappers execute `$GROK_HOME/bin/grok2`,
+`$GROK_HOME/bin/gork2`, and `$GROK_HOME/bin/cursor-agent2`.  This
+directory is a standalone Dockerfile so you can build and document
+Grok Build 2 without the multi-agent graph.  The standalone commands
+still point at the installer names `bin/grok`, `bin/gork`, and
+`bin/agent-host`.

@@ -230,6 +230,15 @@ defaults/comments):
 | `OPENWIKI_VERSION`         | `0.6.1` (`latest` or a version)                                                                    |
 | `PI_VERSION`               | `1.0.0` (`latest` or a version)                                                                    |
 
+The root image sets `GROK2_HOME` to
+`/home/${CONTAINER_USER}/.grok2`.  The `all` stage's `grok2`, `gork2`,
+and `cursor-agent2` wrappers use `GROK2_HOME` as `GROK_HOME`, falling
+back to `$HOME/.grok2` when unset or empty, then execute the matching
+`$GROK_HOME/bin` names (`grok2`, `gork2`, and `cursor-agent2`).  The
+selected path must exist inside the container; this does not create a
+bind mount.  Override the stored value at runtime with
+`docker run -e GROK2_HOME=...`.
+
 Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
 downgraded to the specified version.  Otherwise the npm bundled with
 Node.js is kept.

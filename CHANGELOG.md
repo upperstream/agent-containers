@@ -27,6 +27,15 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Grok Build 2][]: Point the root image's `grok2`, `gork2`, and
+    `cursor-agent2` commands at matching `*2` names in `$GROK_HOME/bin`,
+    such as `$GROK_HOME/bin/grok2`.  Applies to the root multi-stage
+    `PROVIDER=grok2` and `PROVIDER=all` stages.  The standalone
+    `grok2/` build keeps the installer names.
+  * [Grok Build 2][]: Set the root image's `GROK2_HOME` to
+    `/home/${CONTAINER_USER}/.grok2`.  Use it as `GROK_HOME` in the
+    `all` stage's wrappers, preserving runtime variable expansion and
+    quoted argument forwarding.
   * [Grok Build 2][]: Keep the install bundle under
     `~/.local/share/grok2` and mutable state under `~/.grok2`, with
     `bin`, `docs`, and `downloads` as relative symlinks.  Replace the
