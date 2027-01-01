@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased][]
+
+* Changed:
+  * [Hermes Agent][]: Upgrade to version v1.0.0.  Applies to the root
+    multi-stage image and the standalone `hermes/` build.
+
 ## [20270101][]
 
 * Added:
@@ -540,6 +546,7 @@
 
 * Initial release.
 
+[Unreleased]: https://github.com/upperstream/agent-containers/compare/20270101...HEAD
 [20270101]: https://github.com/upperstream/agent-containers/compare/20261125...20270101
 [20261125]: https://github.com/upperstream/agent-containers/compare/20261026...20261125
 [20261026]: https://github.com/upperstream/agent-containers/compare/20261004...20261026

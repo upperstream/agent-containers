@@ -19,7 +19,7 @@ ARG GROK_CHANNEL
 ARG GROK_VERSION=1.0.116                # '1.0.116'
 ARG GROK2_CHANNEL
 ARG GROK2_VERSION=2.0.25                # '2.0.25'
-ARG HERMES_VERSION=v0.23.6                                              # branch (main) or tag (v0.23.6)
+ARG HERMES_VERSION=v1.0.8                                               # branch (main) or tag (v1.0.8)
 ARG HERMES_INSTALL_DIR="/home/${CONTAINER_USER}/.local/hermes-agent"    # Hermes install directory
 ARG HERDR_VERSION=0.8.2                 # '0.8.2'
 ARG KILO_VERSION=7.8.1                  # '7.8.1'

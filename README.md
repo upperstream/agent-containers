@@ -219,7 +219,7 @@ defaults/comments):
 | `GROK_VERSION`             | `1.0.116` (legacy; `grok` on `PATH`, state under `~/.grok`)                                        |
 | `GROK2_CHANNEL`            | unset (`stable` or `alpha` for the unified feed)                                                   |
 | `GROK2_VERSION`            | `2.0.25` (`grok2` / `cursor-agent2`; install under `~/.local/share/grok2`, state under `~/.grok2`) |
-| `HERMES_VERSION`           | `v0.23.6` (Hermes git tag or branch; `PROVIDER=all` only)                                          |
+| `HERMES_VERSION`           | `v1.0.8` (Hermes git tag or branch; `PROVIDER=all` only)                                           |
 | `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent`                                                      |
 | `HERDR_VERSION`            | `0.8.2`                                                                                            |
 | `KILO_VERSION`             | `7.8.1`                                                                                            |

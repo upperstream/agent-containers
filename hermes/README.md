@@ -35,7 +35,7 @@ docker build -t hermes -f hermes/Dockerfile .
 | `CONTAINER_USER`           | `user`                                        | Non-root user created in the image                 |
 | `ENVIRONMENT`              | `production`                                  | `production` or `development` (adds `doas` tools)  |
 | `NANO_CLASSIC_KEYBINDINGS` | *(unset)*                                     | Set to `yes` for classic nano keybindings          |
-| `HERMES_VERSION`           | `v0.23.6`                                     | Hermes version tag (or Git branch name) to install |
+| `HERMES_VERSION`           | `v1.0.8`                                      | Hermes version tag (or Git branch name) to install |
 | `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent` | Installation path                                  |
 
 Examples (from this directory):

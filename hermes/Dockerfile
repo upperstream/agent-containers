@@ -1,6 +1,6 @@
 ARG CONTAINER_USER=user                                                 # 'user'
 ARG ENVIRONMENT=production                                              # 'development' or 'production'
-ARG HERMES_VERSION=v0.23.6                                              # branch (main) or tag (v0.23.6)
+ARG HERMES_VERSION=v1.0.8                                               # branch (main) or tag (v1.0.8)
 ARG HERMES_INSTALL_DIR="/home/${CONTAINER_USER}/.local/hermes-agent"    # Hermes install directory
 ARG NANO_CLASSIC_KEYBINDINGS                                            # 'yes', default to 'no'
 
