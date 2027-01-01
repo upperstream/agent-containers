@@ -16,6 +16,7 @@ services:
       - ${GEMINI_API_HOME:-$HOME/.config/gemini-api}:/home/devcontainer/.config/gemini-api:cached,Z
       - ${GEMINI_HOME:-$HOME/.gemini}:/home/devcontainer/.gemini:cached,Z
       - ${GROK_HOME:-$HOME/grok_home}:/home/devcontainer/.grok:cached,Z
+      - ${GROK2_HOME:-$HOME/grok2_home}:/home/devcontainer/.grok2:cached,Z
       - ${HERMES_HOME:-$HOME/.hermes}:/home/devcontainer/.hermes:cached,Z
       - ${KILO_HOME:-$HOME/kilo}:/mnt/kilo:cached,Z
       - ${KIRO_HOME:-$HOME/.kiro}:/home/devcontainer/.kiro:cached,Z
@@ -35,6 +36,7 @@ services:
       - /dev/null:/home/user/.config/gemini-api
       - /dev/null:/home/user/.gemini
       - /dev/null:/home/user/.grok
+      - /dev/null:/home/user/.grok2
       - /dev/null:/home/user/.hermes
       - /dev/null:/home/user/.kiro
       - /dev/null:/home/user/.openclaw

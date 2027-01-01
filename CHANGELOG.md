@@ -3,6 +3,15 @@
 ## [Unreleased][]
 
 * Added:
+  * [Grok Build 2][] (unified CLI): Add `grok2_builder` and `PROVIDER=grok2`
+    to the root multi-stage image and a standalone `grok2/` Dockerfile
+    (default `GROK2_VERSION` `2.0.25`) with `grok2/README.md`.  Install
+    under `~/.grok2` with `grok2` and `cursor-agent2` on `PATH`; the `all`
+    stage keeps legacy [Grok Build][] on `~/.grok` / `grok` as well.
+  * Bind-mount `${GROK2_HOME:-$HOME/grok2_home}` at `~/.grok2` in
+    `docker-compose.yml` and
+    `.devcontainer/docker-compose.devcontainer.yml` to persist Grok Build 2
+    configuration.
   * Add [Gemini API CLI][] (`gemini-api`, version `v0.5.0`, configurable
     via `GEMINI_API_VERSION`) to the root multi-stage `all` image as a
     tool for agents; no standalone image is planned.
@@ -488,6 +497,7 @@
 [GitHub Copilot CLI]: https://github.com/features/copilot/cli
   "GitHub Copilot CLI"
 [Grok Build]: https://x.ai/build "Grok Build | SpaceXAI"
+[Grok Build 2]: https://docs.grok.com/build/whats-new "The new Grok Build CLI | SpaceXSI Docs"
 [Herdr]: https://herdr.dev/ "Herdr: the runtime coding agents run on"
 [Hermes Agent]: https://hermes-agent.nousresearch.com/
   "Hermes Agent | Nous Research"

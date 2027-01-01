@@ -20,6 +20,7 @@ services:
       - ${GEMINI_API_HOME:-$HOME/.config/gemini-api}:/home/user/.config/gemini-api:cached,Z
       - ${GEMINI_HOME:-$HOME/.gemini}:/home/user/.gemini:cached,Z
       - ${GROK_HOME:-$HOME/grok_home}:/home/user/.grok:cached,Z
+      - ${GROK2_HOME:-$HOME/grok2_home}:/home/user/.grok2:cached,Z
       - ${HERMES_HOME:-$HOME/.hermes}:/home/user/.hermes:cached,Z
       - ${KILO_HOME:-$HOME/kilo}:/mnt/kilo:cached,Z
       - ${KIRO_HOME:-$HOME/.kiro}:/home/user/.kiro:cached,Z

@@ -51,8 +51,8 @@ For example, the Cline 3.0.65 commit (`75d7570`) touched exactly
 
 The `standalone_providers` list in `build.sh` must be updated when an
 agent directory is added or removed.  The self-test hard-codes build
-counts derived from that list (for example `t_expect_lines P5 40`,
-which is (1 root + 19 standalone) x 2 environments), so update those
+counts derived from that list (for example `t_expect_lines P5 42`,
+which is (1 root + 20 standalone) x 2 environments), so update those
 numbers too.
 
 ## Commands
@@ -207,8 +207,9 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
   user `user` and bind-mounts agent state directories from the host
   (`CLAUDE_HOME`, `CODEX_HOME`, and so on).  Most fall back to
   `$HOME/.<agent>` (for example `CLINE_HOME` to `$HOME/.cline`), but
-  `GROK_HOME` falls back to `$HOME/grok_home`, and `KILO_HOME` to
-  `$HOME/kilo`, which is mounted at `/mnt/kilo`.
+  `GROK_HOME` falls back to `$HOME/grok_home`, `GROK2_HOME` to
+  `$HOME/grok2_home`, and `KILO_HOME` to `$HOME/kilo`, which is mounted
+  at `/mnt/kilo`.
 - Hermes mounts the whole `${HERMES_HOME:-$HOME/.hermes}` directory at
   `/home/user/.hermes`.  The Dev Container overlay mounts it at
   `/home/devcontainer/.hermes` and masks the whole inherited

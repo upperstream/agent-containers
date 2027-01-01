@@ -32,11 +32,11 @@ Review the host-directory mounts in
 before starting.  They expose agent configuration, credentials, and
 sessions to the container.  Set the corresponding environment variables
 on the host to override their defaults.  Most use `$HOME/.<agent>`;
-exceptions include `GROK_HOME` (`$HOME/grok_home`), `KILO_HOME`
-(`$HOME/kilo`), and `OPENCODE_HOME` (`$HOME/opencode_home`).  See the
-[agent READMEs](../README.md#agents) for initialisation and persistence
-requirements; mounting an empty directory over installed agent files
-can hide those files.
+exceptions include `GROK_HOME` (`$HOME/grok_home`), `GROK2_HOME`
+(`$HOME/grok2_home`), `KILO_HOME` (`$HOME/kilo`), and `OPENCODE_HOME`
+(`$HOME/opencode_home`).  See the [agent READMEs](../README.md#agents)
+for initialisation and persistence requirements; mounting an empty
+directory over installed agent files can hide those files.
 
 The overlay mounts agent state under `/home/devcontainer/` and masks
 the inherited `/home/user/` agent mounts with `/dev/null` to avoid

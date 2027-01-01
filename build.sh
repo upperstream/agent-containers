@@ -72,7 +72,7 @@ usage() {
 
 # Standalone providers: the provider name is the directory name, except
 # openwiki which lives in the openwiki-agent directory
-standalone_providers="aider antigravity claude cline codex copilot crush cursor droid gemini grok herdr hermes kilo kiro openclaw opencode openwiki pi"
+standalone_providers="aider antigravity claude cline codex copilot crush cursor droid gemini grok grok2 herdr hermes kilo kiro openclaw opencode openwiki pi"
 
 # Parse options and provider arguments.  Sets keep_going and resolved.
 parse_args() {
@@ -780,7 +780,7 @@ EOF
 
 	t_repo_init
 	t_run 0 "P5 -a flag" -a
-	t_expect_lines P5 40
+	t_expect_lines P5 42
 	n=0
 	for tag in latest dev; do
 		for provider in root $standalone_providers; do
@@ -797,7 +797,7 @@ EOF
 
 	t_repo_init
 	t_run_fail 1 "P6 keep-going past failure" 5 -k -a
-	t_expect_lines P6 40
+	t_expect_lines P6 42
 	t_out_has P6 "Failed to build:"
 	t_out_has P6 "cline (production)"
 	t_out_has P6 "Successfully built:"
@@ -810,7 +810,7 @@ EOF
 
 	t_repo_init
 	t_run_fail 1 "P8 keep-going long form" 5 --keep-going --all
-	t_expect_lines P8 40
+	t_expect_lines P8 42
 	t_out_has P8 "Failed to build:"
 
 	t_repo_init
@@ -905,11 +905,11 @@ EOF
 	t_expect_lines C2 2
 
 	t_run_fail 1 "C3 options after cloud" 5 --cloud acme/default -ka
-	t_expect_lines C3 40
+	t_expect_lines C3 42
 	t_logline C3 1 \
 		"buildx 1 builder=cloud-acme-default load=yes file=Dockerfile ctx=. tag=agents:latest"
-	t_logline C3 40 \
-		"buildx 40 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:dev"
+	t_logline C3 42 \
+		"buildx 42 builder=cloud-acme-default load=yes file=pi/Dockerfile ctx=. tag=pi:dev"
 	t_out_has C3 "cline (production)"
 	t_out_has C3 "Successfully built:"
 
@@ -963,7 +963,7 @@ EOF
 
 	t_repo_init
 	t_run_fail 1 "P14 grouped short options" 5 -ka
-	t_expect_lines P14 40
+	t_expect_lines P14 42
 	t_out_has P14 "Failed to build:"
 
 	t_run 0 "P15 end of options before providers" -- grok pi

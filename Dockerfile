@@ -17,6 +17,8 @@ ARG GEMINI_API_VERSION=v0.5.0
 ARG GEMINI_RELEASE=0.55.1               # 'latest', 'preview', 'nightly', or '0.55.1'
 ARG GROK_CHANNEL
 ARG GROK_VERSION=1.0.116                # '1.0.116'
+ARG GROK2_CHANNEL
+ARG GROK2_VERSION=2.0.25                # '2.0.25'
 ARG HERMES_VERSION=v0.23.6                                              # branch (main) or tag (v0.23.6)
 ARG HERMES_INSTALL_DIR="/home/${CONTAINER_USER}/.local/hermes-agent"    # Hermes install directory
 ARG HERDR_VERSION=0.8.2                 # '0.8.2'
@@ -280,6 +282,36 @@ RUN mkdir -p "/home/${CONTAINER_USER}/.grok/" && \
       ln -s "/home/${CONTAINER_USER}/.local/share/grok/$f" "/home/${CONTAINER_USER}/.grok/"; done && \
     ln -s "/home/${CONTAINER_USER}/.local/share/grok/bin/grok" /usr/local/bin/grok
 
+FROM builder_base AS grok2_builder
+ARG GROK2_CHANNEL               # global default
+ARG GROK2_VERSION               # global default
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends zstd
+RUN curl -fsSL https://x.ai/cli/unified/install.sh > grok2_installer.sh
+RUN GROK_HOME=/root/.grok2 GROK_CHANNEL="${GROK2_CHANNEL:-stable}" \
+    bash grok2_installer.sh "${GROK2_VERSION:+"$GROK2_VERSION"}"
+
+FROM container_base AS grok2
+ARG CONTAINER_USER  # global default
+
+COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.grok2"
+RUN <<EOT /bin/sh
+cat <<'EOF' >/usr/local/bin/grok2
+#!/bin/sh
+GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+export GROK_HOME
+exec "$GROK_HOME/bin/grok" "$@"
+EOF
+cat <<'EOF' >/usr/local/bin/cursor-agent2
+#!/bin/sh
+GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+export GROK_HOME
+exec "$GROK_HOME/bin/agent-host" "$@"
+EOF
+chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2
+EOT
+
 FROM bin_stripper AS herdr_builder
 ARG HERDR_VERSION # global default
 
@@ -466,6 +498,8 @@ COPY --link --from=gemini_builder "/usr/local/node-${NODE_VERSION}/lib/node_modu
 
 COPY --link --from=grok_builder /root/.grok "/home/${CONTAINER_USER}/.local/share/grok"
 
+COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.grok2"
+
 COPY --link --from=herdr_builder /root/.local/bin/herdr /usr/local/bin/herdr
 
 COPY --link --from=hermes_builder "${HERMES_INSTALL_DIR}" "${HERMES_INSTALL_DIR}"
@@ -485,6 +519,22 @@ COPY --link --from=opencode_builder /root/.opencode/bin/opencode /usr/local/bin/
 COPY --link --from=openwiki_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/openwiki" "/usr/local/node-${NODE_VERSION}/lib/node_modules/openwiki"
 
 COPY --link --from=pi_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent" "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent"
+
+RUN <<EOT /bin/sh
+cat <<'EOF' >/usr/local/bin/grok2
+#!/bin/sh
+GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+export GROK_HOME
+exec "$GROK_HOME/bin/grok" "$@"
+EOF
+cat <<'EOF' >/usr/local/bin/cursor-agent2
+#!/bin/sh
+GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+export GROK_HOME
+exec "$GROK_HOME/bin/agent-host" "$@"
+EOF
+chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2
+EOT
 
 ADD ./tools/relpath.sh /tmp/relpath.sh
 

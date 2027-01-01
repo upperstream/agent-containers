@@ -70,6 +70,7 @@ does not switch the engine executable automatically.
 | Droid (Factory)    | [`droid/`](droid/)                   | `droid`         | `droid`           | [README](droid/README.md)          |
 | Gemini CLI         | [`gemini/`](gemini/)                 | `gemini`        | `gemini`          | [README](gemini/README.md)         |
 | Grok Build         | [`grok/`](grok/)                     | `grok`          | `grok`            | [README](grok/README.md)           |
+| Grok Build 2       | [`grok2/`](grok2/)                   | `grok2`         | `grok2`           | [README](grok2/README.md)          |
 | Herdr              | [`herdr/`](herdr/)                   | `herdr`         | `herdr`           | [README](herdr/README.md)          |
 | Hermes Agent       | [`hermes/`](hermes/)                 | `all` only      | `hermes`          | [README](hermes/README.md)         |
 | Kilo               | [`kilo/`](kilo/)                     | `kilo`          | `kilo`            | [README](kilo/README.md)           |
@@ -215,7 +216,9 @@ defaults/comments):
 | `GEMINI_API_VERSION`       | `v0.5.0` (Gemini API CLI release tag; `PROVIDER=all` only)      |
 | `GEMINI_RELEASE`           | `0.55.1` (`latest`, `preview`, or `nightly`)                    |
 | `GROK_CHANNEL`             | unset                                                           |
-| `GROK_VERSION`             | `1.0.116`                                                       |
+| `GROK_VERSION`             | `1.0.116` (legacy; `grok` on `PATH`, state under `~/.grok`)     |
+| `GROK2_CHANNEL`            | unset (`stable` or `alpha` for the unified feed)                |
+| `GROK2_VERSION`            | `2.0.25` (`grok2` / `cursor-agent2`, state under `~/.grok2`)    |
 | `HERMES_VERSION`           | `v0.23.6` (Hermes git tag or branch; `PROVIDER=all` only)       |
 | `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent`                   |
 | `HERDR_VERSION`            | `0.8.2`                                                         |
@@ -242,9 +245,9 @@ The `all` stage copies builders into `/usr/local/bin` (or home trees)
 and adds symlinks for Node-based CLIs and tools that live under home:
 
 `aider`, `agy`, `claude`, `cline`, `codex`, `copilot`, `crush`,
-`cursor-agent`, `droid`, `gemini`, `gemini-api`, `grok`, `herdr`,
-`hermes`, `kilo`, `kiro-cli`, `openclaw`, `opencode`, `openwiki`, `pi`,
-plus Node/npm on `PATH`.
+`cursor-agent`, `cursor-agent2`, `droid`, `gemini`, `gemini-api`, `grok`,
+`grok2`, `herdr`, `hermes`, `kilo`, `kiro-cli`, `openclaw`, `opencode`,
+`openwiki`, `pi`, plus Node/npm on `PATH`.
 
 The final image includes `$HOME/.local/bin` on `PATH`, including the
 Hermes launchers.  Hermes is installed as the container user, with its
@@ -400,7 +403,9 @@ Common patterns:
   complete install—or seed it from the image first.  For Grok, prepare
   a host directory with dangling `bin`, `completions`, `docs`, and
   `downloads` symlinks and bind-mount it on `~/.grok`; see
-  [grok/README.md](grok/README.md).
+  [grok/README.md](grok/README.md).  For Grok Build 2, bind-mount
+  `~/.grok2` (`${GROK2_HOME:-$HOME/grok2_home}` in Compose); see
+  [grok2/README.md](grok2/README.md).
 - Use a named volume seeded once from the image for full home
   persistence.
 
@@ -495,6 +500,7 @@ reuse it.
 ├── droid/
 ├── gemini/
 ├── grok/
+├── grok2/
 ├── herdr/
 ├── hermes/
 ├── kilo/
