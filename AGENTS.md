@@ -185,8 +185,6 @@ so keep scripts ShellCheck-clean and Markdown markdownlint-clean.
   `GIT_EDITOR`, `TERM` from build-time values, `WORKDIR /workspaces`,
   and `USER ${CONTAINER_USER}`.  Only the root image sets
   `ENTRYPOINT ["/bin/sh", "-c"]` and `CMD ["bash"]`.
-- `.gitattributes` has a typo (`Dockerfile tet eol=lf`), so the LF rule
-  is not actually applied to Dockerfiles.
 
 ## build.sh
 

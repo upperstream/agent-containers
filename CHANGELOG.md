@@ -98,6 +98,8 @@
   * Shorten the root, agent, and Dev Container READMEs following a Gemma
     review, preserving commands, version pins, and safety guidance.
 * Fixed:
+  * Fix the `.gitattributes` rule for Dockerfiles (`tet` to `text`) so
+    the LF end-of-line attribute applies.
   * [Hermes Agent][]: Convert absolute Hermes-home symlinks to relative
     links and repair a copied UV runtime symlink with the new lexical
     `tools/relpath.sh` helper.  Applies to the root multi-stage
