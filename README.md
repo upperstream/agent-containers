@@ -195,40 +195,40 @@ docker build -t agents:all-dev \
 Declared at the top of the root `Dockerfile` (with current
 defaults/comments):
 
-| Argument                   | Default / notes                                                 |
-|----------------------------|-----------------------------------------------------------------|
-| `CONTAINER_USER`           | `user`                                                          |
-| `ENVIRONMENT`              | `production` (`development` adds doas tooling)                  |
-| `NANO_CLASSIC_KEYBINDINGS` | unset; set to `yes` for classic nano bindings                   |
-| `PROVIDER`                 | `all`                                                           |
-| `NODE_VERSION`             | `v26.13.1`; Node.js for all agents, including OpenWiki          |
-| `NPM_VERSION`              | unset; npm version to upgrade/downgrade to                      |
-| `AIDER_VERSION`            | `0.86.2`; `aider-chat` version installed with uv                |
-| `ANTIGRAVITY_VERSION`      | `1.5.22` (`latest` or a version)                                |
-| `CLAUDE_VERSION`           | `2.1.334`; Claude Code version installed (or `latest`/`stable`) |
-| `CLINE_RELEASE`            | `3.0.76` (`nightly` or a version)                               |
-| `CODEX_RELEASE`            | `0.173.0` (`latest` or a version)                               |
-| `CODEX_HOME`               | `/usr/local/codex`; Codex CLI path required by runtime copies   |
-| `CODEX_INSTALL_DIR`        | `/usr/local/bin`; Codex CLI executable directory                |
-| `COPILOT_VERSION`          | `1.0.129` (`latest` or a version)                               |
-| `CRUSH_VERSION`            | `v1.2.0` (release tag or `nightly`)                             |
-| `DROID_VERSION`            | `0.209.0` (version of the `droid` npm package, or `latest`)     |
-| `GEMINI_API_VERSION`       | `v0.5.0` (Gemini API CLI release tag; `PROVIDER=all` only)      |
-| `GEMINI_RELEASE`           | `0.55.1` (`latest`, `preview`, or `nightly`)                    |
-| `GROK_CHANNEL`             | unset                                                           |
-| `GROK_VERSION`             | `1.0.116` (legacy; `grok` on `PATH`, state under `~/.grok`)     |
-| `GROK2_CHANNEL`            | unset (`stable` or `alpha` for the unified feed)                |
-| `GROK2_VERSION`            | `2.0.25` (`grok2` / `cursor-agent2`, state under `~/.grok2`)    |
-| `HERMES_VERSION`           | `v0.23.6` (Hermes git tag or branch; `PROVIDER=all` only)       |
-| `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent`                   |
-| `HERDR_VERSION`            | `0.8.2`                                                         |
-| `KILO_VERSION`             | `7.8.1`                                                         |
-| `KIRO_CHANNEL`             | unset                                                           |
-| `KIRO_FORCE`               | unset; non-empty passes `--force`                               |
-| `OPENCLAW_VERSION`         | `2026.7.35` (`latest` or a version)                             |
-| `OPENCODE_VERSION`         | `1.18.34`                                                       |
-| `OPENWIKI_VERSION`         | `0.6.1` (`latest` or a version)                                 |
-| `PI_VERSION`               | `1.0.0` (`latest` or a version)                                 |
+| Argument                   | Default / notes                                                                                    |
+|----------------------------|----------------------------------------------------------------------------------------------------|
+| `CONTAINER_USER`           | `user`                                                                                             |
+| `ENVIRONMENT`              | `production` (`development` adds doas tooling)                                                     |
+| `NANO_CLASSIC_KEYBINDINGS` | unset; set to `yes` for classic nano bindings                                                      |
+| `PROVIDER`                 | `all`                                                                                              |
+| `NODE_VERSION`             | `v26.13.1`; Node.js for all agents, including OpenWiki                                             |
+| `NPM_VERSION`              | unset; npm version to upgrade/downgrade to                                                         |
+| `AIDER_VERSION`            | `0.86.2`; `aider-chat` version installed with uv                                                   |
+| `ANTIGRAVITY_VERSION`      | `1.5.22` (`latest` or a version)                                                                   |
+| `CLAUDE_VERSION`           | `2.1.334`; Claude Code version installed (or `latest`/`stable`)                                    |
+| `CLINE_RELEASE`            | `3.0.76` (`nightly` or a version)                                                                  |
+| `CODEX_RELEASE`            | `0.173.0` (`latest` or a version)                                                                  |
+| `CODEX_HOME`               | `/usr/local/codex`; Codex CLI path required by runtime copies                                      |
+| `CODEX_INSTALL_DIR`        | `/usr/local/bin`; Codex CLI executable directory                                                   |
+| `COPILOT_VERSION`          | `1.0.129` (`latest` or a version)                                                                  |
+| `CRUSH_VERSION`            | `v1.2.0` (release tag or `nightly`)                                                                |
+| `DROID_VERSION`            | `0.209.0` (version of the `droid` npm package, or `latest`)                                        |
+| `GEMINI_API_VERSION`       | `v0.5.0` (Gemini API CLI release tag; `PROVIDER=all` only)                                         |
+| `GEMINI_RELEASE`           | `0.55.1` (`latest`, `preview`, or `nightly`)                                                       |
+| `GROK_CHANNEL`             | unset                                                                                              |
+| `GROK_VERSION`             | `1.0.116` (legacy; `grok` on `PATH`, state under `~/.grok`)                                        |
+| `GROK2_CHANNEL`            | unset (`stable` or `alpha` for the unified feed)                                                   |
+| `GROK2_VERSION`            | `2.0.25` (`grok2` / `cursor-agent2`; install under `~/.local/share/grok2`, state under `~/.grok2`) |
+| `HERMES_VERSION`           | `v0.23.6` (Hermes git tag or branch; `PROVIDER=all` only)                                          |
+| `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent`                                                      |
+| `HERDR_VERSION`            | `0.8.2`                                                                                            |
+| `KILO_VERSION`             | `7.8.1`                                                                                            |
+| `KIRO_CHANNEL`             | unset                                                                                              |
+| `KIRO_FORCE`               | unset; non-empty passes `--force`                                                                  |
+| `OPENCLAW_VERSION`         | `2026.7.35` (`latest` or a version)                                                                |
+| `OPENCODE_VERSION`         | `1.18.34`                                                                                          |
+| `OPENWIKI_VERSION`         | `0.6.1` (`latest` or a version)                                                                    |
+| `PI_VERSION`               | `1.0.0` (`latest` or a version)                                                                    |
 
 Note for npm: When `NPM_VERSION` is set, the npm will be upgraded or
 downgraded to the specified version.  Otherwise the npm bundled with
@@ -245,9 +245,9 @@ The `all` stage copies builders into `/usr/local/bin` (or home trees)
 and adds symlinks for Node-based CLIs and tools that live under home:
 
 `aider`, `agy`, `claude`, `cline`, `codex`, `copilot`, `crush`,
-`cursor-agent`, `cursor-agent2`, `droid`, `gemini`, `gemini-api`, `grok`,
-`grok2`, `herdr`, `hermes`, `kilo`, `kiro-cli`, `openclaw`, `opencode`,
-`openwiki`, `pi`, plus Node/npm on `PATH`.
+`cursor-agent`, `cursor-agent2`, `droid`, `gemini`, `gemini-api`,
+`gork2`, `grok`, `grok2`, `herdr`, `hermes`, `kilo`, `kiro-cli`,
+`openclaw`, `opencode`, `openwiki`, `pi`, plus Node/npm on `PATH`.
 
 The final image includes `$HOME/.local/bin` on `PATH`, including the
 Hermes launchers.  Hermes is installed as the container user, with its
@@ -403,8 +403,10 @@ Common patterns:
   complete install—or seed it from the image first.  For Grok, prepare
   a host directory with dangling `bin`, `completions`, `docs`, and
   `downloads` symlinks and bind-mount it on `~/.grok`; see
-  [grok/README.md](grok/README.md).  For Grok Build 2, bind-mount
-  `~/.grok2` (`${GROK2_HOME:-$HOME/grok2_home}` in Compose); see
+  [grok/README.md](grok/README.md).  For Grok Build 2, prepare a host
+  directory with dangling `bin`, `docs`, and `downloads` symlinks and
+  bind-mount it on `~/.grok2`
+  (`${GROK2_HOME:-$HOME/grok2_home}` in Compose); see
   [grok2/README.md](grok2/README.md).
 - Use a named volume seeded once from the image for full home
   persistence.

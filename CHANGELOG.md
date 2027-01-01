@@ -5,8 +5,9 @@
 * Added:
   * [Grok Build 2][] (unified CLI): Add `grok2_builder` and `PROVIDER=grok2`
     to the root multi-stage image and a standalone `grok2/` Dockerfile
-    (default `GROK2_VERSION` `2.0.25`) with `grok2/README.md`.  Install
-    under `~/.grok2` with `grok2` and `cursor-agent2` on `PATH`; the `all`
+    (default `GROK2_VERSION` `2.0.25`) with `grok2/README.md`.  Keep the
+    install bundle under `~/.local/share/grok2` and mutable state under
+    `~/.grok2`, with `grok2` and `cursor-agent2` on `PATH`; the `all`
     stage keeps legacy [Grok Build][] on `~/.grok` / `grok` as well.
   * Bind-mount `${GROK2_HOME:-$HOME/grok2_home}` at `~/.grok2` in
     `docker-compose.yml` and
@@ -26,6 +27,13 @@
     instructions for VS Code and the Dev Container CLI.  Move detailed
     Dev Container documentation there and link it from the root README.
 * Changed:
+  * [Grok Build 2][]: Keep the install bundle under
+    `~/.local/share/grok2` and mutable state under `~/.grok2`, with
+    `bin`, `docs`, and `downloads` as relative symlinks.  Replace the
+    standalone `GROK_HOME` wrappers with `PATH` symlinks and set
+    `GROK_HOME` to `~/.grok2`.  The `all` stage keeps wrappers so
+    legacy [Grok Build][] can continue to use `~/.grok`.  Applies to
+    the root multi-stage image and the standalone `grok2/` build.
   * Move the lexical relative-path helper to `tools/relpath.sh` so all
     standalone builds can use it.  Update the root and standalone
     [Hermes Agent][] Dockerfiles to use the shared path.

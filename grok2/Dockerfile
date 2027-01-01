@@ -41,23 +41,18 @@ RUN GROK_HOME=/root/.grok2 GROK_CHANNEL="${GROK2_CHANNEL:-stable}" \
 FROM container_base AS production
 ARG CONTAINER_USER              # global default
 
-COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.grok2"
-RUN <<EOT /bin/sh
-cat <<'EOF' >/usr/local/bin/grok2
-#!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
-export GROK_HOME
-exec "$GROK_HOME/bin/grok" "$@"
-EOF
-cat <<'EOF' >/usr/local/bin/cursor-agent2
-#!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
-export GROK_HOME
-exec "$GROK_HOME/bin/agent-host" "$@"
-EOF
-chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2
-EOT
-RUN chown -R "${CONTAINER_USER}:$(id -g ${CONTAINER_USER})" "/home/${CONTAINER_USER}"
+COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.local/share/grok2"
+RUN mkdir -p "/home/${CONTAINER_USER}/.grok2" && \
+    mv "/home/${CONTAINER_USER}/.local/share/grok2/config.toml" "/home/${CONTAINER_USER}/.grok2/config.toml" && \
+    for f in bin docs downloads; do \
+      ln -s "../.local/share/grok2/$f" "/home/${CONTAINER_USER}/.grok2/"; done && \
+    cd /usr/local/bin && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/agent-host" cursor-agent2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/grok" grok2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/gork" gork2 && \
+    ln -s grok2 grok && \
+    ln -s gork2 gork && \
+    chown -R "${CONTAINER_USER}:$(id -g ${CONTAINER_USER})" "/home/${CONTAINER_USER}"
 
 FROM production AS development
 ARG CONTAINER_USER              # global default
@@ -74,6 +69,7 @@ FROM "${ENVIRONMENT}"
 ARG CONTAINER_USER              # global default
 ENV EDITOR="${EDITOR}"
 ENV GIT_EDITOR="${GIT_EDITOR}"
+ENV GROK_HOME="/home/${CONTAINER_USER}/.grok2"
 ENV TERM="${TERM}"
 
 USER "${CONTAINER_USER}"

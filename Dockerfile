@@ -295,22 +295,18 @@ RUN GROK_HOME=/root/.grok2 GROK_CHANNEL="${GROK2_CHANNEL:-stable}" \
 FROM container_base AS grok2
 ARG CONTAINER_USER  # global default
 
-COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.grok2"
-RUN <<EOT /bin/sh
-cat <<'EOF' >/usr/local/bin/grok2
-#!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
-export GROK_HOME
-exec "$GROK_HOME/bin/grok" "$@"
-EOF
-cat <<'EOF' >/usr/local/bin/cursor-agent2
-#!/bin/sh
-GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
-export GROK_HOME
-exec "$GROK_HOME/bin/agent-host" "$@"
-EOF
-chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2
-EOT
+COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.local/share/grok2"
+RUN mkdir -p "/home/${CONTAINER_USER}/.grok2" && \
+    mv "/home/${CONTAINER_USER}/.local/share/grok2/config.toml" "/home/${CONTAINER_USER}/.grok2/config.toml" && \
+    for f in bin docs downloads; do \
+      ln -s "../.local/share/grok2/$f" "/home/${CONTAINER_USER}/.grok2/"; done && \
+    cd /usr/local/bin && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/agent-host" cursor-agent2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/grok" grok2 && \
+    ln -s "/home/${CONTAINER_USER}/.grok2/bin/gork" gork2 && \
+    ln -s grok2 grok && \
+    ln -s gork2 gork
+ENV GROK_HOME="/home/${CONTAINER_USER}/.grok2"
 
 FROM bin_stripper AS herdr_builder
 ARG HERDR_VERSION # global default
@@ -498,7 +494,7 @@ COPY --link --from=gemini_builder "/usr/local/node-${NODE_VERSION}/lib/node_modu
 
 COPY --link --from=grok_builder /root/.grok "/home/${CONTAINER_USER}/.local/share/grok"
 
-COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.grok2"
+COPY --link --from=grok2_builder /root/.grok2 "/home/${CONTAINER_USER}/.local/share/grok2"
 
 COPY --link --from=herdr_builder /root/.local/bin/herdr /usr/local/bin/herdr
 
@@ -520,6 +516,10 @@ COPY --link --from=openwiki_builder "/usr/local/node-${NODE_VERSION}/lib/node_mo
 
 COPY --link --from=pi_builder "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent" "/usr/local/node-${NODE_VERSION}/lib/node_modules/@earendil-works/pi-coding-agent"
 
+RUN mkdir -p "/home/${CONTAINER_USER}/.grok2" && \
+    mv "/home/${CONTAINER_USER}/.local/share/grok2/config.toml" "/home/${CONTAINER_USER}/.grok2/config.toml" && \
+    for f in bin docs downloads; do \
+      ln -s "../.local/share/grok2/$f" "/home/${CONTAINER_USER}/.grok2/"; done
 RUN <<EOT /bin/sh
 cat <<'EOF' >/usr/local/bin/grok2
 #!/bin/sh
@@ -533,7 +533,13 @@ GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
 export GROK_HOME
 exec "$GROK_HOME/bin/agent-host" "$@"
 EOF
-chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2
+cat <<'EOF' >/usr/local/bin/gork2
+#!/bin/sh
+GROK_HOME="${GROK_HOME:-$HOME/.grok2}"
+export GROK_HOME
+exec "$GROK_HOME/bin/gork" "$@"
+EOF
+chmod 755 /usr/local/bin/grok2 /usr/local/bin/cursor-agent2 /usr/local/bin/gork2
 EOT
 
 ADD ./tools/relpath.sh /tmp/relpath.sh
