@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased][]
+## [20270101][]
 
 * Added:
   * [Grok Build 2][] (unified CLI): Add `grok2_builder` and `PROVIDER=grok2`
@@ -540,7 +540,7 @@
 
 * Initial release.
 
-[Unreleased]: https://github.com/upperstream/agent-containers/compare/20261125...HEAD
+[20270101]: https://github.com/upperstream/agent-containers/compare/20261125...20270101
 [20261125]: https://github.com/upperstream/agent-containers/compare/20261026...20261125
 [20261026]: https://github.com/upperstream/agent-containers/compare/20261004...20261026
 [20261004]: https://github.com/upperstream/agent-containers/compare/20260823...20261004
