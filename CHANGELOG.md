@@ -26,12 +26,26 @@
   * [Hermes Agent][]: Skip computer-use installation alongside setup
     and browser installation.  Applies to the root multi-stage `all`
     image and the standalone `hermes/` build.
-  * [Hermes Agent][]: Mount only `config.yaml`, `logs/`, `memories/`,
-    `sessions/`, and `skills/` in the root and Dev Container Compose
-    files, leaving installer-managed runtime files in the image.
-    Mask the inherited Dev Container mounts individually.  Document
-    host file preparation and the extra mounts needed for credentials,
-    the canonical session database, and named profiles.
+  * [Hermes Agent][]: Mount the whole home from
+    `${HERMES_HOME:-$HOME/.hermes}` in the root and Dev Container
+    Compose files, persisting `.env`, `auth.json`, `state.db`,
+    `profiles/`, and other state.  Mask the whole inherited
+    `/home/user/.hermes` mount with `/dev/null` in the overlay.
+    Relocate `installs/` and `tools/` to `~/.local/share/hermes/`,
+    with original launchers in its `launchers/` directory.  Wrappers
+    in `~/.local/bin/hermes*` restore missing runtime links before
+    launching, so empty home mounts need no regular `config.yaml`.
+    Anchor the image home and runtime assets from the wrapper's path.
+    Restore links in custom `HERMES_HOME` data roots too, with named
+    profiles sharing their parent home's links.  Accept correct
+    absolute or relative runtime links;
+    reject conflicting directories, files, and foreign or dangling
+    links with backup and migration instructions, without changing
+    configuration, credentials, or sessions.  Rewrite relocated
+    runtime links safely with `hermes/relocate.sh` and
+    `tools/relpath.sh`.  Add `sh tests/hermes_layout_test.sh` coverage.
+    Applies to the root multi-stage `all` image and the standalone
+    `hermes/` build.
   * [Grok Build][]: Upgrade to version 1.0.116.  Applies to the root
     multi-stage image and the standalone `grok/` build.
   * [Crush][]: Upgrade to version v1.2.0.  Applies to the root
@@ -50,10 +64,11 @@
     Document the home-based layout and the effect of persistent mounts
     on installation updates.  Clarify that the root Dockerfile has no
     Hermes-only runtime stage.
-    Users with an existing `HERMES_HOME` directory from a previous
-    version must copy the `installs/` and `tools/` directories from
-    this image's new `HERMES_HOME` into their current `HERMES_HOME`
-    to use the new version in place.  Back up the existing home first.
+    Rebuilding refreshes runtime assets outside the mounted home.
+    Back up existing homes and named volumes, then move conflicting
+    `installs` or `tools` entries aside so wrappers can restore links.
+    Do not copy runtime directories into the mounted home.  New named
+    volumes seed image state, including relative runtime links.
   * Install `bubblewrap`, `ca-certificates`, `curl`, `libatomic1`, and
     `procps` in the shared runtime base of the root Dockerfile and the
     standalone `hermes/` build.  Keep the Debian `ffmpeg` package in

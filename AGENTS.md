@@ -61,6 +61,9 @@ numbers too.
 # build.sh self-test (no container engine needed; uses a stub engine)
 ./build.sh --test
 
+# Hermes relocation and launcher tests (no container engine needed)
+sh tests/hermes_layout_test.sh
+
 # Build and tag images (podman preferred, docker fallback; override
 # with DOCKER=/path/to/engine)
 ./build.sh                 # root Dockerfile only (image: agents)
@@ -147,10 +150,28 @@ so keep scripts ShellCheck-clean and Markdown markdownlint-clean.
 - Hermes is built by cloning the repository at `HERMES_VERSION` and
   running its `scripts/install.sh` as `CONTAINER_USER`, not a web
   bootstrap script.  Setup, browser, and computer-use installation are
-  skipped.  Both Dockerfiles use the shared `tools/relpath.sh` helper to
-  rewrite absolute Hermes-home symlinks and repair a copied UV runtime
-  symlink.  Keep `tools/` in the shared repository root build context
-  for both builds.
+  skipped.  Both Dockerfiles keep the checkout at
+  `~/.local/hermes-agent` and UV at `~/.local/share/uv`, relocating
+  `installs/` and `tools/` to `~/.local/share/hermes/`.  Original
+  `hermes*` launchers live in `~/.local/share/hermes/launchers/`.
+  The `hermes/relocate.sh` helper uses `tools/relpath.sh` to rewrite
+  runtime links safely, handling absolute and relative original
+  targets, directory symlinks, and spaces.  The build also repairs a
+  copied UV runtime symlink.  Keep both helper directories in the
+  shared repository root build context for both builds.
+- The `hermes/container-launcher.sh` wrappers in `~/.local/bin/hermes*`
+  restore missing `installs` and `tools` symlinks in the image user's
+  `~/.hermes` before executing the original launchers.  They anchor the
+  image home and runtime assets from their installed path.  They also
+  restore links in the effective data root selected by `HERMES_HOME`;
+  named profiles share their parent home's links.  A custom data home
+  does not change installation paths.  Correct absolute or relative
+  links are accepted.  Real directories or files,
+  foreign links, and dangling links are never overwritten: launch fails
+  with instructions to back up and move those runtime entries aside.
+  Configuration, credentials, and session state are not changed.
+  Run `sh tests/hermes_layout_test.sh` to check relocation, empty-home
+  recovery, custom data homes, and conflict handling without downloads.
 - The root `Dockerfile` has a `hermes_builder` stage but no `hermes`
   runtime stage; Hermes is only reachable there through `PROVIDER=all`.
 - `apt-get update` and `apt-get install` must stay in the same `RUN`
@@ -190,13 +211,16 @@ lines and output.  Add new cases in the same style (`t_repo_init`,
   `$HOME/.<agent>` (for example `CLINE_HOME` to `$HOME/.cline`), but
   `GROK_HOME` falls back to `$HOME/grok_home`, and `KILO_HOME` to
   `$HOME/kilo`, which is mounted at `/mnt/kilo`.
-- Hermes mounts only `config.yaml`, `logs/`, `memories/`, `sessions/`,
-  and `skills/` from `${HERMES_HOME:-$HOME/.hermes}`, leaving installed
-  runtime files in the image.  The Dev Container overlay mounts these
-  under `/home/devcontainer/.hermes` and masks each inherited
-  `/home/user/.hermes` mount individually.  The host `config.yaml`
-  must be a regular file before startup.  Credentials, `state.db`, and
-  `profiles/` need additional mounts for persistence.
+- Hermes mounts the whole `${HERMES_HOME:-$HOME/.hermes}` directory at
+  `/home/user/.hermes`.  The Dev Container overlay mounts it at
+  `/home/devcontainer/.hermes` and masks the whole inherited
+  `/home/user/.hermes` mount with `/dev/null`.  Empty homes work without
+  a pre-existing regular `config.yaml`; `.env`, `auth.json`, `state.db`,
+  and `profiles/` are persisted.  Named volumes seed initial image
+  state, including relative runtime links.  Existing homes or volumes
+  with conflicting runtime entries require backup and migration, not
+  copying runtime directories into the home.  Rebuilding the image
+  refreshes runtime assets outside the mount.
 - Podman-only settings live in `docker-compose.podman.yml`, layered
   last with `-f`: `userns_mode: keep-id` for `agents` and
   `x-podman.in_pod: false` (a pod would force one shared user

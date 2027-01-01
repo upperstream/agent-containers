@@ -16,11 +16,7 @@ services:
       - ${GEMINI_API_HOME:-$HOME/.config/gemini-api}:/home/devcontainer/.config/gemini-api:cached,Z
       - ${GEMINI_HOME:-$HOME/.gemini}:/home/devcontainer/.gemini:cached,Z
       - ${GROK_HOME:-$HOME/grok_home}:/home/devcontainer/.grok:cached,Z
-      - ${HERMES_HOME:-$HOME/.hermes}/config.yaml:/home/devcontainer/.hermes/config.yaml:cached,Z
-      - ${HERMES_HOME:-$HOME/.hermes}/logs:/home/devcontainer/.hermes/logs:cached,Z
-      - ${HERMES_HOME:-$HOME/.hermes}/memories:/home/devcontainer/.hermes/memories:cached,Z
-      - ${HERMES_HOME:-$HOME/.hermes}/sessions:/home/devcontainer/.hermes/sessions:cached,Z
-      - ${HERMES_HOME:-$HOME/.hermes}/skills:/home/devcontainer/.hermes/skills:cached,Z
+      - ${HERMES_HOME:-$HOME/.hermes}:/home/devcontainer/.hermes:cached,Z
       - ${KILO_HOME:-$HOME/kilo}:/mnt/kilo:cached,Z
       - ${KIRO_HOME:-$HOME/.kiro}:/home/devcontainer/.kiro:cached,Z
       - ${OPENCLAW_HOME:-$HOME/.openclaw}:/home/devcontainer/.openclaw:cached,Z
@@ -39,11 +35,7 @@ services:
       - /dev/null:/home/user/.config/gemini-api
       - /dev/null:/home/user/.gemini
       - /dev/null:/home/user/.grok
-      - /dev/null:/home/user/.hermes/config.yaml
-      - /dev/null:/home/user/.hermes/logs
-      - /dev/null:/home/user/.hermes/memories
-      - /dev/null:/home/user/.hermes/sessions
-      - /dev/null:/home/user/.hermes/skills
+      - /dev/null:/home/user/.hermes
       - /dev/null:/home/user/.kiro
       - /dev/null:/home/user/.openclaw
       - /dev/null:/home/user/.config/opencode

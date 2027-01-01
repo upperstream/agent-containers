@@ -30,13 +30,13 @@ docker build -t hermes -f hermes/Dockerfile .
 
 ### Build arguments
 
-| Argument                   | Default      | Description                                        |
-|----------------------------|--------------|----------------------------------------------------|
-| `CONTAINER_USER`           | `user`       | Non-root user created in the image                 |
-| `ENVIRONMENT`              | `production` | `production` or `development` (adds `doas` tools)  |
-| `NANO_CLASSIC_KEYBINDINGS` | *(unset)*    | Set to `yes` for classic nano keybindings          |
-| `HERMES_VERSION`           | `v0.23.6`    | Hermes version tag (or Git branch name) to install |
-| `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent` | Installation path |
+| Argument                   | Default                                       | Description                                        |
+|----------------------------|-----------------------------------------------|----------------------------------------------------|
+| `CONTAINER_USER`           | `user`                                        | Non-root user created in the image                 |
+| `ENVIRONMENT`              | `production`                                  | `production` or `development` (adds `doas` tools)  |
+| `NANO_CLASSIC_KEYBINDINGS` | *(unset)*                                     | Set to `yes` for classic nano keybindings          |
+| `HERMES_VERSION`           | `v0.23.6`                                     | Hermes version tag (or Git branch name) to install |
+| `HERMES_INSTALL_DIR`       | `/home/${CONTAINER_USER}/.local/hermes-agent` | Installation path                                  |
 
 Examples (from this directory):
 
@@ -53,15 +53,20 @@ docker build -t hermes:custom -f Dockerfile \
 The Dockerfile runs the official installer with
 `--skip-setup --skip-browser --skip-computer-use --non-interactive`
 as `CONTAINER_USER`, not root.  The final image keeps
-`~/.local/hermes-agent`, `~/.hermes`, the `hermes*` launchers from
-`~/.local/bin`, and `~/.local/share/uv`.  The launchers are on `PATH`.
+the checkout at `~/.local/hermes-agent` and UV runtime files at
+`~/.local/share/uv`.  Installer-managed `installs/` and `tools/` live
+under `~/.local/share/hermes/`, with the original `hermes*` launchers
+under `~/.local/share/hermes/launchers/`.  Wrappers in `~/.local/bin`
+are on `PATH` and execute those original launchers.
 Browser and computer-use installation are skipped.  Configure providers
 and authenticate when running the container, not during the build.
 
 Both this build and the root multi-stage `all` image use
-`tools/relpath.sh` from the shared repository root build context
-to rewrite absolute symlinks in `~/.hermes` as relative links and repair
-a copied UV runtime symlink.  The helper calculates paths lexically
+`hermes/relocate.sh` with `tools/relpath.sh` from the shared repository
+root build context.  They rewrite runtime links safely after relocation,
+handling absolute and relative original targets, directory symlinks,
+and paths containing spaces.  The build also repairs a copied UV
+runtime symlink.  The relative-path helper calculates paths lexically
 without requiring targets to exist or resolving symlinks.
 
 Set `NANO_CLASSIC_KEYBINDINGS=yes` to write classic nano keybindings
@@ -117,11 +122,28 @@ runs as its default user, this is `/home/user/.hermes`; set
 | User content   | `skills/`, `skins/`, `desktop-plugins/`, `tui-widgets/`, `pets/` | Extensions, themes, widgets, and mascots     |
 | Memory         | `memories/`                                                      | Persistent agent memory                      |
 | Diagnostics    | `logs/`                                                          | Gateway and error logs                       |
-| Installation   | `installs/`, `tools/`                                            | Installer-managed records and tool runtimes  |
+| Installation   | `installs/`, `tools/`                                            | Links to image-owned records and runtimes    |
 
 This image keeps the installed checkout at `~/.local/hermes-agent`,
-outside the mutable data home.  Setting `HERMES_HOME` changes the data
-location; it does not relocate the checkout or its launcher.
+outside the mutable data home, and the runtime assets under
+`~/.local/share/hermes/{installs,tools}`.  Before launching Hermes, each
+wrapper restores missing `installs` and `tools` symlinks in the image
+user's `~/.hermes`.  An empty full-home mount therefore works without
+copying runtime directories into it.
+
+The wrapper anchors the image user's home and runtime assets from its
+own installed path.  Setting `HERMES_HOME` selects the data location;
+it does not relocate the checkout, runtime assets, or launchers.  The
+wrapper also restores runtime links in that effective data root.
+Named profiles use the parent home's runtime links rather than storing
+separate copies of the installation.
+
+Existing absolute or relative symlinks to the correct runtime assets
+are accepted.  Real directories or files, foreign symlinks, and dangling
+links at `~/.hermes/installs` or `~/.hermes/tools` are not overwritten.
+Instead, launch fails with a message to back up and move the conflicting
+runtime entries aside.  The wrapper does not change configuration,
+credentials, or session state.
 
 `state.db` is the canonical SQLite session store.  Gateway routing
 indexes, request dumps, and JSONL transcripts may also be written below
@@ -138,50 +160,36 @@ home instead of assuming the default path.
 Without a volume, Hermes configuration, credentials, sessions, memory,
 and user-installed skills are lost on container exit.
 
-### Compose default: mount selected state paths
+### Compose default: mount the whole Hermes home
 
-The root Compose file and the Dev Container overlay mount only
-`config.yaml`, `logs/`, `memories/`, `sessions/`, and `skills/` from
-the host directory `${HERMES_HOME:-$HOME/.hermes}`.  Their container
-destinations are under `/home/user/.hermes` and
-`/home/devcontainer/.hermes`, respectively.  The remaining home,
-including `installs/` and `tools/`, comes from the image and is not
-hidden by a full-home bind mount.
+The root Compose file and the Dev Container overlay mount the whole
+host directory `${HERMES_HOME:-$HOME/.hermes}` at
+`/home/user/.hermes` and `/home/devcontainer/.hermes`, respectively.
+The overlay masks the whole inherited `/home/user/.hermes` mount with
+`/dev/null`.  Configuration, `.env`, `auth.json`, `state.db`,
+`sessions/`, skills, memories, logs, and `profiles/` are all persisted.
 
-Create or copy a valid `config.yaml` on the host before starting
-Compose.  The file must already exist as a regular file; a missing
-source may become a directory and prevent the container from starting.
-Create the four state directories too:
+Create the host directory before starting Compose.  An empty directory
+is supported; no pre-existing regular `config.yaml` file is required:
 
 ```bash
-mkdir -p "${HERMES_HOME:-$HOME/.hermes}"/{logs,memories,sessions,skills}
+mkdir -p "${HERMES_HOME:-$HOME/.hermes}"
 ```
 
 Here, the host `HERMES_HOME` variable selects the mount source; it does
-not change Hermes' data-home path inside the container.  These default
-mounts do not persist `.env`, `auth.json`, `state.db`, or `profiles/`.
-Supply credentials at runtime or add appropriate mounts.  To resume
-conversations after recreating the container, persist `state.db` as
-well as `sessions/`.  See the additional selected-state example below
-or use a full-home mount for complete persistence.
+not change Hermes' data-home path inside the container.  The wrappers
+restore runtime links hidden by the mount, pointing to assets outside
+it.  Existing homes with conflicting runtime entries need the migration
+described below before launch.
 
-### Alternative: extract and mount the Hermes home
+### Direct run: mount a host directory
 
-Before the first run with a bind mount, extract the preinstalled Hermes
-home directory from the image into a host directory.  An empty or
-partial mount hides installer-managed runtime files:
+No extraction from the image is needed.  Start with an empty directory
+or reuse an existing data home after checking its runtime entries:
 
 ```bash
 mkdir -p "$HOME/.hermes-docker"
 
-container_id=$(docker create hermes)
-docker cp "$container_id:/home/user/.hermes/." "$HOME/.hermes-docker/"
-docker rm "$container_id"
-```
-
-After extraction, mount this directory on every run to preserve state:
-
-```bash
 docker run --rm -it \
   -v "$HOME/.hermes-docker:/home/user/.hermes" \
   -v "$PWD:/workspaces/project" \
@@ -191,7 +199,7 @@ docker run --rm -it \
 ```
 
 If you build the image with a different `CONTAINER_USER`, replace `user`
-in the container path with that username.  Keep the extracted directory
+in the container path with that username.  Keep the mounted directory
 private because it may contain credentials and conversation history.
 
 ### Alternative: use a named volume
@@ -206,15 +214,28 @@ docker run --rm -it \
 ```
 
 The named volume is initialised on first use and persists state across
-containers, including installer-managed runtime files.  Rebuilding the
-image and recreating the container does not refresh an existing volume
-or bind-mounted home.  To use the new version in place with a
-`HERMES_HOME` from a previous version, back up the existing home and
-copy `installs/` and `tools/` from the new image's `HERMES_HOME` into
-it.  Extract the new home into a separate directory using the commands
-above, rather than replacing existing configuration or session data.
+containers.  Its initial image state includes relative runtime links,
+not copies of the relocated runtime directories.  Existing named
+volumes with runtime directories need the same migration as bind mounts.
 
-### Additional selected-state mounts
+### Upgrades and existing homes
+
+Rebuilding the image and recreating the container refreshes the
+checkout, UV runtime, launchers, and relocated runtime assets outside
+the mounted home.  Do not copy `installs/` or `tools/` from an image
+into the mounted home; the wrappers link to the image's current assets
+instead.
+
+Before reusing an older bind-mounted home or named volume, back it up.
+If its `installs` or `tools` entry is a real directory or file, or a
+foreign or dangling symlink, move that entry aside to a backup location
+outside the mounted home.  Retry the launcher to create the missing
+runtime links.  Correct absolute or relative links can remain in place.
+Apply this migration to named volumes too, using a temporary container
+to access them if needed.  Leave configuration, credentials, profiles,
+and session data intact.
+
+### Alternative: selected-state mounts
 
 Keep the image-owned installation and persist selected state paths.
 Use an existing Hermes home at `$HOME/.hermes-docker` with `.env`,
@@ -271,13 +292,16 @@ the container.  For reliable resume behaviour across runs:
 
 ## Image layout (reference)
 
-| Path                             | Description                                   |
-|----------------------------------|-----------------------------------------------|
-| `/home/user/.local/bin/hermes`   | Hermes launcher, included on `PATH`           |
-| `/home/user/.local/hermes-agent` | Installed source and runtime code             |
-| `/home/user/.hermes`             | Data home and installer-managed runtime files |
-| `/home/user/.local/share/uv`     | UV runtime files copied from the builder      |
-| `/workspaces`                    | Default working directory                     |
+| Path                                       | Description                                  |
+|--------------------------------------------|----------------------------------------------|
+| `/home/user/.local/bin/hermes*`            | Wrappers restoring runtime links, on `PATH`  |
+| `/home/user/.local/hermes-agent`           | Installed source and runtime code            |
+| `/home/user/.hermes`                       | Data home with links to image-owned runtimes |
+| `/home/user/.local/share/hermes/installs`  | Installer-managed installation records       |
+| `/home/user/.local/share/hermes/tools`     | Installer-managed tool runtimes              |
+| `/home/user/.local/share/hermes/launchers` | Original `hermes*` launchers                 |
+| `/home/user/.local/share/uv`               | UV runtime files copied from the builder     |
+| `/workspaces`                              | Default working directory                    |
 
 Replace `user` with the selected `CONTAINER_USER` for custom builds.
 

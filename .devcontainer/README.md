@@ -42,15 +42,27 @@ The overlay mounts agent state under `/home/devcontainer/` and masks
 the inherited `/home/user/` agent mounts with `/dev/null` to avoid
 conflicts.  Kilo retains its shared mount at `/mnt/kilo`.
 
-For Hermes, only `config.yaml`, `logs/`, `memories/`, `sessions/`,
-and `skills/` are mounted from `${HERMES_HOME:-$HOME/.hermes}` into
-`/home/devcontainer/.hermes`.  The inherited `/home/user/.hermes`
-mounts are masked individually.  This keeps installer-managed files
-from the image visible.  Prepare the host `config.yaml` as a regular
-file before opening the container; a missing source may become a
-directory.  Credentials, `state.db`, and named profiles are not
-persisted by default.  See the [Hermes persistence guide][hermes-state]
-for host-directory preparation and additional mounts.
+For Hermes, the whole `${HERMES_HOME:-$HOME/.hermes}` directory is
+mounted at `/home/devcontainer/.hermes`.  The whole inherited
+`/home/user/.hermes` mount is masked with `/dev/null`.  This persists
+`.env`, `auth.json`, `state.db`, `profiles/`, and other state.  An empty
+host directory works without a pre-existing regular `config.yaml`.
+
+Hermes runtime assets stay outside the mount under
+`~/.local/share/hermes/{installs,tools}`, alongside the original
+launchers in `~/.local/share/hermes/launchers`.  Wrappers in
+`~/.local/bin/hermes*` restore missing runtime links in the image user's
+`~/.hermes` before launching.  Their installed path anchors the image
+home and runtime assets.  They also restore links in the effective data
+root selected by `HERMES_HOME`; named profiles share their parent home's
+links.  A custom data home does not change installation paths.
+Correct absolute or relative links are accepted;
+conflicting runtime directories, files, or foreign or dangling links
+cause launch to fail with backup and migration instructions.  They are
+not overwritten, and configuration, credentials, and sessions are not
+changed.  Rebuilding refreshes assets outside the mount; do not copy
+runtime directories into it.  See the
+[Hermes persistence guide][hermes-state] for existing-home migration.
 
 ## Choose a configuration
 

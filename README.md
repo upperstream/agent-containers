@@ -249,7 +249,10 @@ plus Node/npm on `PATH`.
 The final image includes `$HOME/.local/bin` on `PATH`, including the
 Hermes launchers.  Hermes is installed as the container user, with its
 source and runtime code under `~/.local/hermes-agent` and UV runtime
-files under `~/.local/share/uv`.
+files under `~/.local/share/uv`.  Installer-managed runtimes live under
+`~/.local/share/hermes/{installs,tools}`, with original launchers under
+`~/.local/share/hermes/launchers`.  The `~/.local/bin/hermes*` wrappers
+restore missing runtime links before executing the originals.
 
 Aider is installed with [uv](https://docs.astral.sh/uv/)
 (`uv tool install --force --python python3.12 --with pip aider-chat@${AIDER_VERSION}`).
@@ -414,16 +417,26 @@ Detailed mount recipes for tools that install into a home directory
 (especially Grok, Hermes, and Kilo) are in those agents' READMEs.
 
 For Hermes, the installed checkout is under `~/.local/hermes-agent`,
-outside the data home.  Both Compose files mount only `config.yaml`,
-`logs/`, `memories/`, `sessions/`, and `skills/` from
-`${HERMES_HOME:-$HOME/.hermes}` into the container user's `~/.hermes`.
-This leaves installer-managed files in the image.  The host
-`config.yaml` must exist as a regular file before starting Compose.
-Credentials, `state.db`, and named profiles are not persisted by these
-default mounts; add mounts if needed.  In particular, `sessions/` alone
-does not preserve the canonical session database.
-See the [Hermes persistence guide][hermes-persistence] for additional
-state mounts and full-home extraction and upgrade instructions.
+outside the data home.  Both Compose files mount the whole
+`${HERMES_HOME:-$HOME/.hermes}` directory at the container user's
+`~/.hermes`, persisting `.env`, `auth.json`, `state.db`, `profiles/`,
+and other state.  An empty directory works; no regular `config.yaml`
+file is required beforehand.  The Dev Container overlay masks the
+whole inherited `/home/user/.hermes` mount with `/dev/null`.
+
+The wrappers locate the image home and runtime assets from their
+installed path.  They restore missing `installs` and `tools` links in
+both the image user's `~/.hermes` and the effective data root selected
+by `HERMES_HOME`.  Named profiles share their parent home's runtime
+links.  A custom data home does not relocate the installation.  Correct
+absolute or relative runtime links are accepted.  Conflicting
+directories, files, or foreign or dangling links
+are not overwritten; launch fails with instructions to back up and move
+those runtime entries aside.  Configuration, credentials, and session
+state are not changed.  Rebuilding refreshes runtime assets outside the
+mount; do not copy runtime directories into it.  See the
+[Hermes persistence guide][hermes-persistence] for bind mounts, named
+volumes, and migration of existing homes.
 
 [hermes-persistence]: hermes/README.md#persistence-beyond-the-container
 

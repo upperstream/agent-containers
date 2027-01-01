@@ -34,8 +34,6 @@ ARG CONTAINER_USER      # derived from global default
 ARG HERMES_INSTALL_DIR  # derived from global default
 ARG HERMES_VERSION      # derived from global default
 
-ADD ./tools/relpath.sh /tmp/relpath.sh
-
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     build-essential ca-certificates curl ffmpeg git libatomic1 ripgrep xz-utils && \
@@ -43,14 +41,24 @@ RUN apt-get update && \
 
 USER "${CONTAINER_USER}"
 
+ADD ./tools/relpath.sh /tmp/relpath.sh
+
 RUN mkdir -p "${HERMES_INSTALL_DIR%/*}" && \
     cd "${HERMES_INSTALL_DIR%/*}" && \
     git clone --depth 1 --branch ${HERMES_VERSION:=main} https://github.com/NousResearch/hermes-agent.git "${HERMES_INSTALL_DIR}" && \
     bash "${HERMES_INSTALL_DIR}/scripts/install.sh" --skip-setup --skip-browser --skip-computer-use --non-interactive ${HERMES_VERSION:+--commit \
-        "$(git -C "${HERMES_INSTALL_DIR}" rev-parse --short "${HERMES_VERSION}"^{commit})"} && \
-    for f in $(find "/home/${CONTAINER_USER}/.hermes" -type l); do \
-        printf "%s\t%s\n" $f $(readlink $f); \
-    done | awk -F'\t' '($2~/^\//) { base = $1; gsub(/\/[^/]*$/, "", base); link=$1; sub(/^.*\//, "", link); cmd = sprintf("cd \"%s\"; ln -sf $(/tmp/relpath.sh -b \"%s\" \"%s\") \"%s\"", base, base, $2, link); system(cmd); }'
+        "$(git -C "${HERMES_INSTALL_DIR}" rev-parse --short "${HERMES_VERSION}"^{commit})"}
+
+COPY hermes/relocate.sh hermes/container-launcher.sh /tmp/
+
+RUN sh /tmp/relocate.sh \
+        "/home/${CONTAINER_USER}/.hermes" \
+        "/home/${CONTAINER_USER}/.local/share/hermes" /tmp/relpath.sh && \
+    mkdir -p "/home/${CONTAINER_USER}/.local/share/hermes/launchers" && \
+    for f in "/home/${CONTAINER_USER}/.local/bin/"hermes*; do \
+        mv "$f" "/home/${CONTAINER_USER}/.local/share/hermes/launchers/" && \
+        cp /tmp/container-launcher.sh "$f" && chmod 755 "$f" || exit 1; \
+    done
 
 FROM container_base AS production
 ARG CONTAINER_USER      # global default
@@ -60,12 +68,16 @@ COPY --link --from=hermes_builder "${HERMES_INSTALL_DIR}" "${HERMES_INSTALL_DIR}
 COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.hermes" "/home/${CONTAINER_USER}/.hermes"
 COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/bin/hermes*" "/home/${CONTAINER_USER}/.local/bin/"
 COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/share/uv" "/home/${CONTAINER_USER}/.local/share/uv"
+COPY --link --from=hermes_builder "/home/${CONTAINER_USER}/.local/share/hermes" "/home/${CONTAINER_USER}/.local/share/hermes"
 
 ADD ./tools/relpath.sh /tmp/relpath.sh
 
 RUN for f in $(find "/home/${CONTAINER_USER}/.local/share/uv" -type l); do \
         printf "%s\t%s\n" $f $(readlink $f); \
     done | awk -F'\t' '($2~/^\//) { base = $1; gsub(/\/[^/]*$/, "", base); link=$1; sub(/^.*\//, "", link); cmd = sprintf("cd \"%s\" && rm " link " && ln -sf $(/tmp/relpath.sh -b \"%s\" \"%s\") \"%s\"", base, base, $2, link); exit system(cmd); }' && \
+    for f in installs tools; do \
+        ln -s "../.local/share/hermes/$f" "/home/${CONTAINER_USER}/.hermes/$f" || exit 1; \
+    done && \
     rm /tmp/relpath.sh && \
     chown -R "${CONTAINER_USER}:$(id -g ${CONTAINER_USER})" "/home/${CONTAINER_USER}"
 
